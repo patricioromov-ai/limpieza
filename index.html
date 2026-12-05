@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14324A">
+<meta name="theme-color" content="#262A4A">
 <meta name="robots" content="noindex">
 <title>Limpieza · Jardines de Vicuña Mackenna</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -705,21 +705,21 @@ details.tel .btn{margin-top:8px}
    Herramienta de operación de edificio: sobria, legible al sol, una sola familia tipográfica (Public Sans).
    Azul petróleo para estructura, teal para acciones, rojo solo para lo urgente, color por torre como identidad. */
 :root{
-  --ink:#14324A; --ink-soft:#35506A; --text:#16293A; --text-dim:#5A6B7C;
-  --paper:#F3F6F8; --panel:#FFFFFF; --panel-alt:#F7F9FB; --line:#DAE2E9; --line-strong:#C3CFDA;
-  --ochre:#0E7C74; --accent:#0E7C74; --accent-ink:#FFFFFF; --accent-soft:#E3F2F0;
-  --ok:#1F7A5C; --warn:#B45309; --err:#C2362B; --blue:#1D5F9E;
-  --ta:#B4443A; --tb:#1F7A5C; --tc:#C08A1E; --td:#5046A8;
+  --ink:#262A4A; --ink-soft:#474B6E; --text:#1D1F33; --text-dim:#5E6079;
+  --paper:#F5F5FA; --panel:#FFFFFF; --panel-alt:#F8F8FC; --line:#DDDEEB; --line-strong:#C7C9DC;
+  --ochre:#4F46E5; --accent:#4F46E5; --accent-ink:#FFFFFF; --accent-soft:#ECEBFC;
+  --ok:#1F7A5C; --warn:#B45309; --err:#D1364A; --blue:#1D5F9E;
+  --ta:#C0473D; --tb:#21896A; --tc:#C58F1C; --td:#2E79B8;
   --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --serif:var(--sans); --mono:var(--sans);
   --r-sm:6px; --r-md:10px; --r-lg:14px;
-  --shadow-1:0 1px 2px rgba(20,50,74,.06); --shadow-2:0 8px 28px rgba(20,50,74,.16);
+  --shadow-1:0 1px 2px rgba(38,42,74,.06); --shadow-2:0 8px 28px rgba(38,42,74,.16);
 }
 @media (prefers-color-scheme:dark){ :root{
-  --ink:#E4ECF2; --ink-soft:#B9C8D4; --text:#E4ECF2; --text-dim:#97A9B8;
-  --paper:#0D1821; --panel:#14232F; --panel-alt:#112029; --line:#22364A; --line-strong:#2E4659;
-  --ochre:#2BB3A3; --accent:#2BB3A3; --accent-ink:#04211E; --accent-soft:#123632;
-  --ok:#4FC39A; --warn:#E0A045; --err:#EF7468; --blue:#7DB4E6; --tc:#D9A23A; --td:#8C84E0;
+  --ink:#E7E8F5; --ink-soft:#C3C5E0; --text:#E7E8F5; --text-dim:#9DA0BE;
+  --paper:#11122A; --panel:#1A1C38; --panel-alt:#16182F; --line:#2C2F52; --line-strong:#3A3E66;
+  --ochre:#8B85F5; --accent:#8B85F5; --accent-ink:#14123A; --accent-soft:#26245C;
+  --ok:#4FC39A; --warn:#E0A045; --err:#EF7468; --blue:#7DB4E6; --tc:#D9A23A; --td:#6FA8DC;
   --shadow-1:none; --shadow-2:0 10px 30px rgba(0,0,0,.5) } }
 
 html{-webkit-font-smoothing:antialiased}
@@ -772,18 +772,18 @@ h1,h2,h3{font-family:var(--sans); font-weight:700; letter-spacing:-.018em}
 
 /* ===== Panel de Administración ===== */
 .ad-top{background:var(--ink); box-shadow:none; border-bottom:1px solid rgba(255,255,255,.06)}
-@media (prefers-color-scheme:dark){ .ad-top{background:#0A141C; border-bottom-color:var(--line)} }
+@media (prefers-color-scheme:dark){ .ad-top{background:#0D0E21; border-bottom-color:var(--line)} }
 .ad-top-in{padding:12px 20px 0; gap:10px 14px}
 .ad-logo{width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,.12); display:grid; place-items:center; color:#fff; flex:none}
 .ad-logo .ic{width:20px; height:20px}
 .ad-title b{font-family:var(--sans); font-size:1rem; font-weight:700; letter-spacing:-.01em}
-.ad-title small{color:#A9BCCB; font-size:.78rem}
+.ad-title small{color:#B7BAD8; font-size:.78rem}
 .ad-icon{border-radius:var(--r-sm); background:transparent; border-color:rgba(255,255,255,.22); display:inline-flex; align-items:center; gap:6px}
 .ad-icon:hover{background:rgba(255,255,255,.08)}
 .ad-tabs{gap:4px; margin-top:4px}
-.ad-tabs button{color:#B4C5D3; font-weight:600; padding:10px 12px 12px; border-bottom-width:2px; display:inline-flex; align-items:center; gap:8px}
+.ad-tabs button{color:#BFC2E0; font-weight:600; padding:10px 12px 12px; border-bottom-width:2px; display:inline-flex; align-items:center; gap:8px}
 .ad-tabs button:hover{color:#fff}
-.ad-tabs button[aria-selected="true"]{color:#fff; border-bottom-color:#4FD1C0}
+.ad-tabs button[aria-selected="true"]{color:#fff; border-bottom-color:#A5A0FF}
 .ad-tabs .ti .ic{width:17px; height:17px}
 .bdg{background:rgba(255,255,255,.2); border-radius:10px; font-weight:700}
 .bdg.red{background:#E5484D}
@@ -837,7 +837,7 @@ h1,h2,h3{font-family:var(--sans); font-weight:700; letter-spacing:-.018em}
 .rth{border-radius:var(--r-sm); background:var(--panel-alt)}
 .rmid b{font-weight:700}
 .ad-bulk{border-radius:var(--r-md); background:var(--ink); box-shadow:var(--shadow-2)}
-@media (prefers-color-scheme:dark){ .ad-bulk{background:#0A141C; border:1px solid var(--line)} }
+@media (prefers-color-scheme:dark){ .ad-bulk{background:#0D0E21; border:1px solid var(--line)} }
 .ad-bulk .btn{background:transparent; color:#fff; border-color:rgba(255,255,255,.28)}
 .ad-bulk .btn-primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
 .ad-selall input,.rck input{accent-color:var(--accent)}
@@ -880,16 +880,16 @@ h1,h2,h3{font-family:var(--sans); font-weight:700; letter-spacing:-.018em}
 
 /* ===== Personal y Supervisora (#aseoRoot) ===== */
 #aseoRoot{
-  --ink:#14324A; --soft:#5A6B7C; --paper:#F3F6F8; --card:#FFFFFF; --line:#D6DEE5; --ochre:#0E7C74;
-  --ta:#B4443A; --tb:#1F7A5C; --tc:#C08A1E; --td:#5046A8; --on-a:#fff; --on-b:#fff; --on-c:#fff; --on-d:#fff;
-  --ok:#1F7A5C; --warn:#B45309; --err:#C2362B; --head:#14324A; --head-ink:#fff; --head-soft:#A9BCCB;
-  --btn:#0E7C74; --btn-ink:#fff; --sel:#E3F2F0; --stage:#DFE6EC; --shadow:rgba(20,50,74,.14);
+  --ink:#262A4A; --soft:#5E6079; --paper:#F5F5FA; --card:#FFFFFF; --line:#DDDEEB; --ochre:#4F46E5;
+  --ta:#C0473D; --tb:#21896A; --tc:#C58F1C; --td:#2E79B8; --on-a:#fff; --on-b:#fff; --on-c:#fff; --on-d:#fff;
+  --ok:#1F7A5C; --warn:#B45309; --err:#D1364A; --head:#262A4A; --head-ink:#fff; --head-soft:#B7BAD8;
+  --btn:#4F46E5; --btn-ink:#fff; --sel:#ECEBFC; --stage:#E6E6F0; --shadow:rgba(38,42,74,.14);
   --serif:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:var(--serif);
   font-family:var(--serif); font-feature-settings:"tnum" 1; background:var(--stage)}
 @media (prefers-color-scheme:dark){ #aseoRoot{
-  --ink:#E4ECF2; --soft:#97A9B8; --paper:#0D1821; --card:#14232F; --line:#24384A; --ochre:#2BB3A3;
-  --ok:#4FC39A; --warn:#E0A045; --err:#EF7468; --head:#0A141C; --head-soft:#8FA4B4; --btn:#2BB3A3; --btn-ink:#04211E;
-  --sel:#123632; --stage:#081118; --tc:#D9A23A; --td:#8C84E0; --shadow:rgba(0,0,0,.5)} }
+  --ink:#E7E8F5; --soft:#9DA0BE; --paper:#11122A; --card:#1A1C38; --line:#2C2F52; --ochre:#8B85F5;
+  --ok:#4FC39A; --warn:#E0A045; --err:#EF7468; --head:#0D0E21; --head-soft:#9DA0BE; --btn:#8B85F5; --btn-ink:#14123A;
+  --sel:#26245C; --stage:#0A0B1C; --tc:#D9A23A; --td:#6FA8DC; --shadow:rgba(0,0,0,.5)} }
 #aseoRoot h1,#aseoRoot h2,#aseoRoot h3{font-family:var(--serif); letter-spacing:-.018em}
 #aseoRoot .top h1{font-weight:700; font-size:1.08rem}
 #aseoRoot .ghost-btn{border-radius:8px; background:transparent; border-color:rgba(255,255,255,.25)}
@@ -904,11 +904,11 @@ h1,h2,h3{font-family:var(--sans); font-weight:700; letter-spacing:-.018em}
 #aseoRoot .pgroup h3{font-size:.92rem; font-weight:700; color:var(--ink)}
 #aseoRoot .pf-gh{font-size:.95rem; font-weight:700; color:var(--ink)}
 #aseoRoot .sum em{font-size:.8rem; font-weight:600}
-#aseoRoot .steps i.aon{background:#4FD1C0}
+#aseoRoot .steps i.aon{background:#A5A0FF}
 #aseoRoot .q{font-weight:700; font-size:1.45rem; letter-spacing:-.025em}
 #aseoRoot .hello{font-weight:700; letter-spacing:-.025em}
 #aseoRoot .abtn{border-radius:12px; font-weight:700}
-#aseoRoot .abtn.big{border-radius:14px; box-shadow:0 6px 18px rgba(14,124,116,.25)}
+#aseoRoot .abtn.big{border-radius:14px; box-shadow:0 6px 18px rgba(79,70,229,.28)}
 #aseoRoot .tw{font-family:var(--serif); font-weight:800; border-radius:12px}
 #aseoRoot .tw::before{height:5px}
 #aseoRoot .atile,#aseoRoot .achip,#aseoRoot .comun,#aseoRoot .pisos .p,#aseoRoot .task,#aseoRoot .rep,#aseoRoot .pcard,#aseoRoot .aurg,#aseoRoot .photo,#aseoRoot .quick,#aseoRoot .spacehead,#aseoRoot .qrlist .it,#aseoRoot .can{border-radius:12px; border-width:1.5px}
@@ -972,6 +972,12 @@ h1,h2,h3{font-family:var(--sans); font-weight:700; letter-spacing:-.018em}
 #aseoRoot .rep .st{white-space:nowrap; border-radius:6px; font-size:.76rem}
 #aseoRoot .aurg.tel.aon{border-color:#1D5F9E; background:color-mix(in srgb,#1D5F9E 7%,var(--card))}
 #aseoRoot .aurg.tel.aon .sw{background:#1D5F9E}
+
+/* v1.3 · paleta índigo: plantillas usan el índigo de acción (la torre D ahora es azul) */
+.pill.pl{color:var(--accent); background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.pz-pl{box-shadow:inset 3px 0 0 var(--accent)} .pz-pl em{color:var(--accent)}
+#aseoRoot .pf-pl{color:var(--ochre); border-color:color-mix(in srgb,var(--ochre) 35%,transparent)}
+@media (prefers-color-scheme:dark){ .pill.pl{color:#C9C5FF} }
 
 </style>
 </head>
