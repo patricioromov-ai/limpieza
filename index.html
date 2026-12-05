@@ -1017,6 +1017,29 @@ h1,h2,h3{font-family:var(--sans); font-weight:700; letter-spacing:-.018em}
 .ad-urgent{background:#B3372E}
 #aseoRoot .urg-alert,#aseoRoot .pf-urgent{background:#B3372E}
 
+/* v1.5 · cumplimiento por persona (Equipo) */
+.cu{border-top:1px solid var(--line)}
+.cu:first-of-type{border-top:0}
+.cu-h{width:100%; display:flex; align-items:center; gap:10px; background:none; border:0; padding:11px 2px; text-align:left; cursor:pointer; color:var(--text)}
+.cu-h:hover .cu-n b{color:var(--accent)}
+.cu-n{flex:1 1 auto; min-width:0}
+.cu-b{flex:0 1 160px; height:8px; margin:0}
+.cu-b i{background:var(--accent)}
+.cu-x{flex:none; min-width:3.2em; text-align:right; font-size:.86rem}
+.cu-h .chev{flex:none; color:var(--text-dim)}
+.cu-d{margin:0 0 12px; padding:10px 12px; border-radius:var(--r-md); background:var(--panel-alt); border:1px solid var(--line)}
+.cu-l{list-style:none}
+.cu-l li{display:flex; gap:10px; align-items:flex-start; padding:6px 0; font-size:.9rem; border-top:1px solid var(--line)}
+.cu-l li:first-child{border-top:0}
+.cu-l li small{display:block; color:var(--text-dim); font-size:.78rem}
+.cu-l li > span:nth-child(2){flex:1}
+.cu-l .ck{flex:none; width:20px; height:20px; border-radius:5px; border:1.5px solid var(--line-strong); display:grid; place-items:center; font-size:.75rem; font-weight:800; color:var(--accent-ink)}
+.cu-l li.d .ck{background:var(--accent); border-color:var(--accent)}
+.cu-l li.d > span:nth-child(2){color:var(--text-dim); text-decoration:line-through}
+@media (max-width:520px){ .cu-b{display:none} }
+
+@media (max-width:560px){ .ad-icon span{display:none} .ad-title small{font-size:.72rem} .ad-title b{font-size:.95rem} .ad-top-in{padding:10px 14px 0} #mainList{padding:16px 14px 120px} #adAlert{padding:0 14px} }
+
 </style>
 </head>
 <body>
@@ -1068,7 +1091,7 @@ h1,h2,h3{font-family:var(--sans); font-weight:700; letter-spacing:-.018em}
   <header class="ad-top">
     <div class="ad-top-in">
       <span class="ad-logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.5 11 11"/><path d="M7.2 11h8.3l2 9.5H5.2z"/><path d="M9.5 15v5.5M13.5 15v5.5"/></svg></span>
-      <div class="ad-title"><b>Limpieza · Administración</b><small>Jardines de Vicuña Mackenna · <span id="adUser"></span></small></div>
+      <div class="ad-title"><b>Limpieza · <span id="adRol">Administración</span></b><small>Jardines de Vicuña Mackenna · <span id="adUser"></span></small></div>
       <button class="ad-icon" id="adSound" onclick="AdminApp.sound()">Sonido</button>
       <button class="ad-icon" onclick="AdminApp.logout()">Salir</button>
       <nav class="ad-tabs" id="adTabs" role="tablist" aria-label="Secciones"></nav>
@@ -1205,7 +1228,9 @@ function aseoQrSvg(id){
   catch(e){ return '<div style="padding:8px;font-size:.7rem">No se pudo generar el QR</div>'; }
 }
 function aseoReq(payload){
-  return apiPost(Object.assign({ admin_codigo:(CURRENT_USER&&CURRENT_USER.codigo)||'', usuario:CURRENT_USER?CURRENT_USER.nombre:'', email:CURRENT_USER?CURRENT_USER.email:'', userAgent:navigator.userAgent }, payload));
+  var u=CURRENT_USER||{};
+  var base = u.rol==='sup' ? {codigo:u.codigo, usuario:u.nombre} : {admin_codigo:u.codigo||'', usuario:u.nombre||''};
+  return apiPost(Object.assign(base, {userAgent:navigator.userAgent}, payload));
 }
 function aseoLoad(){
   ASEO.loading=true; ASEO.err=''; renderAseoAdmin();
@@ -1228,11 +1253,25 @@ function renderAseoAdmin(){
   var tot=d.cumplimiento.reduce(function(a,c){return a+c.total;},0), ok=d.cumplimiento.reduce(function(a,c){return a+c.hechas;},0);
   var pct=tot?Math.round(ok/tot*100):0;
 
-  /* cumplimiento */
-  h+='<div class="as-card"><h3>Cumplimiento de hoy · Limpieza</h3><p class="m">'+(tot?ok+' de '+tot+' tareas hechas ('+pct+'%)':'Nadie tiene tareas asignadas hoy.')+'</p>';
-  d.cumplimiento.slice().sort(function(a,b){return (a.hechas/a.total)-(b.hechas/b.total);}).forEach(function(c){
-    var p=Math.round(c.hechas/c.total*100);
-    h+='<div class="as-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;font-size:.88rem"><b>'+aEsc(c.nombre)+' <span class="mono as-m">'+aEsc(c.codigo)+'</span></b><span class="mono">'+c.hechas+'/'+c.total+'</span></div><div class="as-bar"><i style="width:'+p+'%;'+(p===100?'':'background:#CF6A1F')+'"></i></div></div>';
+  /* cumplimiento: todas las personas; al tocar se ve el detalle */
+  var C=d.cumplimiento.slice().sort(function(a,b){ var ka=a.total?a.hechas/a.total:2, kb=b.total?b.hechas/b.total:2; return ka-kb || (a.nombre<b.nombre?-1:1); });
+  h+='<div class="as-card"><h3>Cumplimiento de hoy</h3><p class="m">'+(tot?ok+' de '+tot+' tareas hechas ('+pct+'%). Las más atrasadas primero; toca a una persona para ver su detalle.':'Nadie tiene tareas para hoy. Asigna espacios en Pautas o envía una tarea.')+'</p>';
+  if(!C.length) h+='<p class="as-m">No hay personal de Limpieza con nombre. Asígnalo abajo, en “Personal, códigos y perfiles”.</p>';
+  C.forEach(function(c){
+    var p=c.total?Math.round(c.hechas/c.total*100):0, open=ASEO.openP===c.codigo;
+    var st=!c.total?['Sin pauta hoy','']:c.hechas===c.total?['Completa','ok']:c.hechas?['En curso','warn']:['Sin iniciar','red'];
+    h+='<div class="cu'+(open?' open':'')+'"><button class="cu-h" onclick="ASEO.openP=(ASEO.openP===\''+c.codigo+'\'?\'\':\''+c.codigo+'\');renderAseoAdmin()" aria-expanded="'+open+'">'+
+      '<span class="cu-n"><b>'+aEsc(c.nombre)+'</b> <span class="as-m mono">'+aEsc(c.codigo)+'</span></span><span class="pill '+st[1]+'">'+st[0]+'</span>'+
+      (c.total?'<span class="as-bar cu-b"><i style="width:'+p+'%"></i></span><span class="mono cu-x">'+c.hechas+'/'+c.total+'</span>':'')+'<span class="chev">'+(open?'▾':'▸')+'</span></button>';
+    if(open){
+      if(!c.total){
+        h+='<div class="cu-d"><p class="as-m" style="margin:0 0 8px">'+(c.asignados?'Tiene '+c.asignados+' espacio'+(c.asignados===1?'':'s')+' asignado'+(c.asignados===1?'':'s')+', pero ninguno toca hoy según su frecuencia.':'No tiene ningún espacio asignado, por eso no ve tareas en su pauta.')+'</p>'+
+          '<div class="btn-row wrap" style="margin-top:0"><button class="btn btn-primary btn-sm" onclick="aseoAsignarA(\''+c.codigo+'\')">Asignarle espacios</button><button class="btn btn-ghost btn-sm" onclick="AdminApp.go(\'tareas\')">Enviarle una tarea</button></div></div>';
+      } else {
+        h+='<ul class="cu-d cu-l">'+c.detalle.map(function(t){ return '<li class="'+(t.hecho?'d':'')+'"><span class="ck">'+(t.hecho?'✓':'')+'</span><span>'+aEsc(t.t)+'<small>'+aEsc(t.esp)+'</small></span><span class="mono as-m">'+aEsc(t.hora||'')+'</span></li>'; }).join('')+'</ul>';
+      }
+    }
+    h+='</div>';
   });
   h+='</div>';
 
@@ -1247,6 +1286,10 @@ function renderAseoAdmin(){
 }
 
 /* ---------- Personal y códigos ---------- */
+function aseoAsignarA(codigo){
+  if(!ASEO.data.espacios.length){ showToast('Primero crea espacios en Pautas'); AdminApp.go('pautas'); return; }
+  aseoBulkOpen(); ASEO.bk.pers=[codigo]; aseoBulkRender(0);
+}
 function aseoOpenPersonal(){
   ASEO.pd=ASEO.data.personal.map(function(p){return {codigo:p.codigo,nombre:p.nombre,activo:p.activo,perfil:p.perfil||'Limpieza'};}); ASEO.pfilter='all'; aseoPersRender(0);
 }
@@ -2588,7 +2631,7 @@ function PZ_impGo(){
         var got=WANT[res.perfil||'Limpieza']||WANT.Limpieza;
         S.err='Ese código es de '+got.name+', no de '+WANT[S.want].name+'. Si es tu código, toca “Cambiar perfil” y elige el correcto.'; render(); var cx=$('uCode'); if(cx) cx.value=raw; return;
       }
-      if(res.success && res.perfil && res.perfil!=='Limpieza' && window.AseoPerfiles){ S.code=res.codigo; S.user=res.nombre; S.perfil=res.perfil; S.err=''; save(); S.screen='perfil'; render(); AseoPerfiles.mount(res.perfil, res.codigo, res.nombre); }
+      if(res.success && res.perfil==='Supervisora'){ S.code=res.codigo; S.user=res.nombre; S.perfil=res.perfil; S.err=''; save(); root.classList.add('hidden'); AdminApp.startSup({codigo:res.codigo, nombre:res.nombre}); }
       else if(res.success){ S.code=res.codigo; S.user=res.nombre; S.perfil='Limpieza'; S.err=''; save(); S.screen='home'; render(); loadHome(true); flushQueue(); }
       else { S.err=res.error||'No se pudo entrar.'; render(); var c3=$('uCode'); if(c3) c3.value=raw; }
     }).catch(function(){ S.busy=false; S.err='No hay internet. Intenta de nuevo cuando tengas señal.'; render(); var c4=$('uCode'); if(c4) c4.value=raw; });
@@ -2696,7 +2739,7 @@ function PZ_impGo(){
     S.code=''; S.user='';
     if(sess && sess.codigo){
       S.code=sess.codigo; S.user=sess.nombre; S.perfil=sess.perfil||'Limpieza';
-      if(S.perfil!=='Limpieza' && window.AseoPerfiles){ clearHash(); S.screen='perfil'; render(); AseoPerfiles.mount(S.perfil, S.code, S.user); return; }
+      if(S.perfil==='Supervisora'){ clearHash(); root.classList.add('hidden'); AdminApp.startSup({codigo:S.code, nombre:S.user}); return; }
       var c=lsGet('aseo_home', null); if(c && c.codigo===sess.codigo) applyHome(c);
     }
     if(opts.want) S.want=opts.want;
@@ -2791,22 +2834,28 @@ var AdminApp = (function(){
     }).catch(function(){ b.disabled=false; b.textContent='Entrar'; err('No se pudo conectar. Revisa tu internet.'); });
     function err(t){ var e=$id('alErr'); e.textContent=t; e.classList.remove('hidden'); }
   }
-  function logout(msg){ stopPoll(); clear(); CURRENT_USER=null; AD.R=AD.T=AD.A=null; ASEO.data=null; Alarma.stop('adm'); document.title=BASE_TITLE; closeModal(); if(msg) openLogin(msg); else Shell.showRoles(); }
+  function logout(msg){ var sup=CURRENT_USER&&CURRENT_USER.rol==='sup'; stopPoll(); clear(); if(sup){ try{ localStorage.removeItem('aseo_session'); localStorage.removeItem('aseo_home'); }catch(e){} Alarma.stop('sup'); } CURRENT_USER=null; AD.R=AD.T=AD.A=null; ASEO.data=null; Alarma.stop('adm'); document.title=BASE_TITLE; closeModal(); if(msg && !sup) openLogin(msg); else { Shell.showRoles(); if(msg) showToast(msg); } }
 
   /* ----- arranque ----- */
   var BASE_TITLE=document.title;
   function start(u){
     CURRENT_USER=u; Shell.show('adminApp');
-    $id('adUser').textContent=u.nombre;
-    STATE.view='reportes'; renderTabs(); render(); loadView(); startPoll();
+    var sup=u.rol==='sup';
+    $id('adUser').textContent=u.nombre+(sup?' · '+u.codigo:'');
+    $id('adRol').textContent=sup?'Supervisora':'Administración';
+    document.body.classList.toggle('is-sup', sup);
+    STATE.view=sup?'tareas':'reportes'; AD.R=AD.T=AD.A=null; ASEO.data=null; renderTabs(); render(); loadView(); startPoll();
   }
+  // La Supervisora entra con su código y ve el panel sin Reportes.
+  function startSup(p){ AD.tf.modo='dir'; start({nombre:p.nombre, codigo:p.codigo, rol:'sup', email:''}); }
+  function isSup(){ return !!(CURRENT_USER && CURRENT_USER.rol==='sup'); }
   function resume(){ var u=saved(); if(u&&u.codigo){ start(u); return true; } return false; }
 
   /* ----- pestañas ----- */
   var TABS=[['reportes','Reportes','inbox'],['tareas','Tareas','bolt'],['pautas','Pautas','calendar'],['equipo','Equipo','users'],['analisis','Análisis','chart']];
   function renderTabs(){
     var nN=AD.nuevos.length, nU=AD.nuevos.filter(function(x){return x.urgente;}).length, nT=AD.porAsignar.length;
-    $id('adTabs').innerHTML=TABS.map(function(t){
+    $id('adTabs').innerHTML=TABS.filter(function(t){ return !(isSup() && t[0]==='reportes'); }).map(function(t){
       var b=''; if(t[0]==='reportes'&&nN) b='<span class="bdg'+(nU?' red':'')+'">'+nN+'</span>'; if(t[0]==='tareas'&&nT) b='<span class="bdg red">'+nT+'</span>';
       return '<button role="tab" aria-selected="'+(STATE.view===t[0])+'" onclick="AdminApp.go(\''+t[0]+'\')"><span class="ti" aria-hidden="true">'+Icon(t[2])+'</span>'+t[1]+b+'</button>';
     }).join('');
@@ -2818,9 +2867,11 @@ var AdminApp = (function(){
     var h='';
     if(u.length) h+='<button class="ad-urgent" onclick="AdminApp.go(\'reportes\');AD.filtro=\'abiertos\';AdminApp.render()"><span class="ico"></span><span><b>'+u.length+' reporte'+(u.length===1?'':'s')+' urgente'+(u.length===1?'':'s')+' sin recibir</b> · el más antiguo hace '+durTxt(Math.max.apply(null,u.map(function(x){return minEntre(x.at)||0;})))+'</span><span class="go">Ver</span></button>';
     if((u.length||AD.porAsignar.length) && !Alarma.ready()) h+='<button class="ad-sound" onclick="AdminApp.sound()">'+Icon('bell')+' <b>Activa el sonido</b> para escuchar las alertas urgentes</button>';
+    if(isSup() && AD.porAsignar.length){ var n2=AD.porAsignar.length; h+='<button class="ad-urgent" onclick="AdminApp.go(\'tareas\')"><span class="ico"></span><span><b>'+n2+' tarea'+(n2===1?'':'s')+' urgente'+(n2===1?'':'s')+' por asignar</b> · la más antigua espera hace '+durTxt(Math.max.apply(null,AD.porAsignar.map(function(x){return minEntre(x.at)||0;})))+'</span><span class="go">Asignar</span></button>'; }
+    if((isSup()&&AD.porAsignar.length) && !Alarma.ready() && !u.length) h+='<button class="ad-sound" onclick="AdminApp.sound()">'+Icon('bell')+' <b>Activa el sonido</b> para escuchar las tareas urgentes</button>';
     if(AD.alarma) h+='<div class="ad-warn">Muchos intentos fallidos de código en los últimos minutos. Por seguridad, solo pueden entrar celulares que ya entraron antes.</div>';
     $id('adAlert').innerHTML=h;
-    var n=u.length; document.title=(n?'('+n+') 🚨 ':'')+BASE_TITLE;
+    var n=u.length+(isSup()?AD.porAsignar.length:0); document.title=(n?'('+n+') 🚨 ':'')+BASE_TITLE;
   }
   function go(v){ STATE.view=v; AD.sel={}; renderTabs(); render(); loadView(); window.scrollTo(0,0); }
   function loadView(){
@@ -2849,6 +2900,7 @@ var AdminApp = (function(){
       var antes=AD.nuevos.map(function(x){return x.id;}).join(','), antesT=AD.porAsignar.map(function(x){return x.id;}).join(',');
       AD.nuevos=res.nuevos||[]; AD.porAsignar=res.porAsignar||[]; AD.porExportar=res.porExportar||0; AD.alarma=!!res.alarma;
       if(AD.nuevos.some(function(x){return x.urgente;})) Alarma.start('adm'); else Alarma.stop('adm');
+      if(isSup() && AD.porAsignar.length) Alarma.start('sup'); else Alarma.stop('sup');
       renderTabs();
       var cambio = antes!==AD.nuevos.map(function(x){return x.id;}).join(',');
       if(cambio && STATE.view==='reportes' && !AD.busy) loadReportes(true);
@@ -3035,20 +3087,24 @@ var AdminApp = (function(){
     }).catch(function(e){ AD.tLoading=false; if(e&&e.message==='admin') return; AD.tErr='No se pudo conectar. Revisa tu internet e intenta de nuevo.'; if(STATE.view==='tareas') render(); });
   }
   function vTareas(){
-    var h='<div class="ad-h"><div><h2>Tareas puntuales</h2><p>Algo que hay que hacer una vez (hoy o ahora). Las urgentes van a la Supervisora y ella las asigna; si hace falta, asígnalas tú. Para lo que se repite siempre, usa <a href=\"#\" onclick=\"AdminApp.go(\'pautas\');return false\">Pautas</a>.</p></div><button class="btn btn-ghost btn-sm" onclick="AdminApp.reload()">↻ Actualizar</button></div>';
+    var sup=isSup(); if(sup) AD.tf.modo='dir';
+    var h='<div class="ad-h"><div><h2>Tareas puntuales</h2><p>'+(sup?'Las urgentes que te envía Administración aparecen primero: asígnalas a una persona. Abajo puedes enviar tareas tú también. Para lo que se repite siempre, usa <a href="#" onclick="AdminApp.go(\'pautas\');return false">Pautas</a>.':'Algo que hay que hacer una vez (hoy o ahora). Las urgentes van a la Supervisora y ella las asigna; si hace falta, asígnalas tú. Para lo que se repite siempre, usa <a href=\"#\" onclick=\"AdminApp.go(\'pautas\');return false\">Pautas</a>.')+'</p></div><button class="btn btn-ghost btn-sm" onclick="AdminApp.reload()">↻ Actualizar</button></div>';
     if(AD.tErr) h+='<div class="as-err">'+hEsc(AD.tErr)+'</div>';
     if(!AD.T) return h+(AD.tLoading?'<p class="as-m">Cargando…</p>':'');
     var T=AD.T, f=AD.tf;
     function opt(v,t,sel){ return '<option value="'+hEsc(v)+'"'+(sel?' selected':'')+'>'+hEsc(t)+'</option>'; }
+    var h0=h; h='';
     // formulario
     h+='<div class="as-card"><h3>Nueva tarea</h3>'+
       '<textarea class="as-input" id="tfTxt" maxlength="200" rows="2" placeholder="Ej: Limpiar vidrio roto en el acceso de Torre C" oninput="AD.tf.texto=this.value;AdminApp.tfCheck()">'+hEsc(f.texto)+'</textarea>'+
       '<div class="ad-fr" style="margin-top:8px"><select class="as-input" onchange="AD.tf.esp=this.value">'+opt('','Sin espacio específico',!f.esp)+T.espacios.map(function(e){ return opt(e.id,e.nombre,f.esp===e.id); }).join('')+'</select></div>'+
-      '<div class="tog"><button class="sw'+(f.urg?' on':'')+'" aria-pressed="'+f.urg+'" aria-label="Urgente" onclick="AD.tf.urg=!AD.tf.urg;AdminApp.render()"></button><span><b>Urgente</b> <span class="as-m">· destacada, con sonido para la Supervisora; la persona confirma que la vio</span></span></div>';
-    if(f.urg){
-      var sup=T.supervisoras.length?T.supervisoras.join(', '):'nadie tiene perfil Supervisora';
+      '<div class="tog"><button class="sw'+(f.urg?' on':'')+'" aria-pressed="'+f.urg+'" aria-label="Urgente" onclick="AD.tf.urg=!AD.tf.urg;AdminApp.render()"></button><span><b>Urgente</b> <span class="as-m">· '+(sup?'aparece primero en su pauta y la persona confirma que la vio':'destacada, con sonido para la Supervisora; la persona confirma que la vio')+'</span></span></div>';
+    if(f.urg && sup){
+      h+='<select class="as-input" style="margin-top:8px" onchange="AD.tf.para=this.value;AdminApp.tfCheck()">'+opt('','¿A quién se la asignas?',!f.para)+T.personal.map(function(p){ return opt(p.codigo,p.nombre+' · '+p.codigo,f.para===p.codigo); }).join('')+'</select>';
+    } else if(f.urg){
+      var supN=T.supervisoras.length?T.supervisoras.join(', '):'nadie tiene perfil Supervisora';
       h+='<div class="chip-row"><span class="chip '+(f.modo==='sup'?'selected':'')+'" role="button" tabindex="0" onclick="AD.tf.modo=\'sup\';AdminApp.render()">La asigna la Supervisora</span><span class="chip '+(f.modo==='dir'?'selected':'')+'" role="button" tabindex="0" onclick="AD.tf.modo=\'dir\';AdminApp.render()">Asignar yo a una persona</span></div>'+
-        (f.modo==='sup'?'<div class="as-m" style="margin-top:6px">Le llega a: <b>'+hEsc(sup)+'</b>'+(T.supervisoras.length?'':' · asígnale el perfil en Equipo')+'</div>':
+        (f.modo==='sup'?'<div class="as-m" style="margin-top:6px">Le llega a: <b>'+hEsc(supN)+'</b>'+(T.supervisoras.length?'':' · asígnale el perfil en Equipo')+'</div>':
           '<select class="as-input" style="margin-top:8px" onchange="AD.tf.para=this.value;AdminApp.tfCheck()">'+opt('','Elige a la persona…',!f.para)+T.personal.map(function(p){ return opt(p.codigo,p.nombre+' · '+p.codigo,f.para===p.codigo); }).join('')+'</select>')+
         '<label class="as-chk"><input type="checkbox" '+(f.tel?'checked':'')+' onchange="AD.tf.tel=this.checked;AdminApp.render()"> También avisé por teléfono</label>'+
         (f.tel?'<input class="as-input" type="time" style="max-width:9em;margin-top:6px" value="'+hEsc(f.telHora||new Date(nowMs()).toTimeString().slice(0,5))+'" onchange="AD.tf.telHora=this.value">':'');
@@ -3056,15 +3112,17 @@ var AdminApp = (function(){
       h+='<select class="as-input" style="margin-top:8px" onchange="AD.tf.para=this.value;AdminApp.tfCheck()">'+opt('*','Todo el personal de limpieza ('+T.personal.length+')',f.para==='*'||!f.para)+T.personal.map(function(p){ return opt(p.codigo,p.nombre+' · '+p.codigo,f.para===p.codigo); }).join('')+'</select>';
     }
     h+='<button class="btn btn-primary" id="tfBtn" onclick="AdminApp.crearTarea()">Enviar tarea</button></div>';
+    var hForm=h; h='';
     // urgentes por asignar
     var PA=T.tareas.filter(function(t){return t.estado==='Por asignar';});
-    h+='<div class="as-sub">Urgentes esperando a la Supervisora</div>';
+    h+='<div class="as-sub">'+(isSup()?'Urgentes por asignar (te las envía Administración)':'Urgentes esperando a la Supervisora')+'</div>';
     if(!PA.length) h+='<div class="as-card as-m">No hay urgentes por asignar.</div>';
     PA.forEach(function(t){
       h+='<div class="tcard urg"><div class="r1"><span class="pill red">🚨 Urgente</span><span class="as-m">'+fechaHora(t.creada)+' · '+hEsc(t.por)+'</span><span class="wait">Esperando '+durTxt(minEntre(t.creada))+'</span></div><p>'+hEsc(t.texto)+'</p>'+
-        '<div class="as-m">'+(t.recibida?'La Supervisora la vio en su pantalla '+fechaHora(t.recibida)+'.':'La Supervisora aún no abre la app.')+(t.avisoTel?' · 📞 avisada por teléfono '+horaDe(t.avisoTelHora):'')+'</div>'+
-        '<div class="ad-fr" style="margin-top:8px"><select class="as-input" id="as_'+t.id+'">'+opt('','Asignar directo a…',true)+T.personal.map(function(p){ return opt(p.codigo,p.nombre+' · '+p.codigo,false); }).join('')+'</select><button class="btn btn-primary btn-sm" onclick="AdminApp.asignar(\''+t.id+'\')">Asignar</button><button class="btn btn-ghost btn-sm" onclick="AdminApp.anularForm(\''+t.id+'\')">Anular</button></div></div>';
+        (isSup()?(t.avisoTel?'<div class="as-m">📞 También te avisaron por teléfono</div>':''):'<div class="as-m">'+(t.recibida?'La Supervisora la vio en su pantalla '+fechaHora(t.recibida)+'.':'La Supervisora aún no abre la app.')+(t.avisoTel?' · 📞 avisada por teléfono '+horaDe(t.avisoTelHora):'')+'</div>')+
+        '<div class="ad-fr" style="margin-top:8px"><select class="as-input" id="as_'+t.id+'">'+opt('',isSup()?'Elige a la persona…':'Asignar directo a…',true)+T.personal.map(function(p){ return opt(p.codigo,p.nombre+' · '+p.codigo,false); }).join('')+'</select><button class="btn btn-primary btn-sm" onclick="AdminApp.asignar(\''+t.id+'\')">Asignar</button><button class="btn btn-ghost btn-sm" onclick="AdminApp.anularForm(\''+t.id+'\')">Anular</button></div></div>';
     });
+    h = h0 + (sup ? h+'<div class="as-sub">Enviar una tarea</div>'+hForm : hForm+h);
     // urgentes en curso
     var EC=T.tareas.filter(function(t){return t.urgente && (t.estado==='Asignada'||t.estado==='Vista');});
     if(EC.length){
@@ -3085,8 +3143,8 @@ var AdminApp = (function(){
   function tfCheck(){ var b=$id('tfBtn'); if(b) b.disabled=!AD.tf.texto.trim()||(AD.tf.urg&&AD.tf.modo==='dir'&&!AD.tf.para)||AD.busy; }
   function crearTarea(){
     var f=AD.tf; if(!f.texto.trim()){ showToast('Escribe la tarea'); return; }
-    var destino = f.urg ? (f.modo==='sup'?'sup':f.para) : (f.para||'*');
-    if(f.urg && f.modo==='dir' && !f.para){ showToast('Elige a la persona'); return; }
+    var destino = f.urg ? (f.modo==='sup'&&!isSup()?'sup':f.para) : (f.para||'*');
+    if(f.urg && (f.modo==='dir'||isSup()) && !f.para){ showToast('Elige a la persona'); return; }
     var b=$id('tfBtn'); b.disabled=true; b.textContent='Enviando…'; AD.busy=true;
     var th=f.telHora||new Date(nowMs()).toTimeString().slice(0,5);
     adReq({action:'adminTareaCrear', texto:f.texto.trim(), espacio:f.esp, urgente:f.urg, destino:destino, aviso_tel:f.urg&&f.tel, aviso_tel_hora:(f.urg&&f.tel)?th:''}).then(function(res){
@@ -3128,20 +3186,22 @@ var AdminApp = (function(){
     if(AD.aErr) h+='<div class="as-err">'+hEsc(AD.aErr)+'</div>';
     if(!AD.A) return h+(AD.aLoading?'<p class="as-m">Calculando…</p>':'');
     if(AD.aLoading) h+='<p class="as-m">Actualizando…</p>';
-    var A=AD.A, R=A.reportes, T=A.tareas, dAl=(AD.R&&AD.R.diasAlerta)||2;
+    var A=AD.A, R=A.reportes, T=A.tareas, dAl=(AD.R&&AD.R.diasAlerta)||2, SUP=isSup();
+    var hRep='';
     var urg=R.filter(function(r){return r.urgente;}), nor=R.filter(function(r){return !r.urgente;});
     function tRec(L){ return L.filter(function(r){return r.recibido;}).map(function(r){return minEntre(r.at,r.recibido);}); }
     function tCie(L,est){ return L.filter(function(r){return r.cierre&&(!est||r.estado===est);}).map(function(r){return minEntre(r.at,r.cierre);}); }
     var cnt=function(e){ return R.filter(function(r){return r.estado===e;}).length; };
     var abiertosViejos=R.filter(function(r){ return (r.estado==='Nuevo'||r.estado==='Recibido') && (minEntre(r.at)||0)>=dAl*1440; }).length;
-    h+='<div class="as-sub">Reportes · '+A.desde.split('-').reverse().join('/')+' al '+A.hasta.split('-').reverse().join('/')+'</div><div class="kpis">'+
+    hRep+='<div class="as-sub">Reportes · '+A.desde.split('-').reverse().join('/')+' al '+A.hasta.split('-').reverse().join('/')+'</div><div class="kpis">'+
       kpi(R.length,'Reportes')+kpi(urg.length,'Urgentes',urg.length?'red':'')+kpi(cnt('Derivado'),'Derivados a mantención')+kpi(cnt('Resuelto')+cnt('Descartado'),'Cerrados aquí')+kpi(abiertosViejos,'Abiertos hace '+dAl+'+ días',abiertosViejos?'warn':'')+'</div>';
-    h+='<div class="as-card"><h3>Tiempo de respuesta de Administración</h3><p class="m">Mediana (la mitad tardó menos) y el 90% de los casos. Desde que la persona reporta.</p>'+
+    hRep+='<div class="as-card"><h3>Tiempo de respuesta de Administración</h3><p class="m">Mediana (la mitad tardó menos) y el 90% de los casos. Desde que la persona reporta.</p>'+
       tabla(['','Hasta “Recibido”','90%','Hasta derivar','Hasta cerrar (cualquier forma)'],[
         ['🚨 Urgentes',urg],['Normales',nor],['Todos',R]].map(function(x){ var r=tRec(x[1]); return '<tr><td><b>'+x[0]+'</b> <span class="as-m">('+x[1].length+')</span></td><td>'+durTxt(median(r))+'</td><td>'+durTxt(p90(r))+'</td><td>'+durTxt(median(tCie(x[1],'Derivado')))+'</td><td>'+durTxt(median(tCie(x[1])))+'</td></tr>'; }));
     var conTel=R.filter(function(r){return r.avisoTel;});
-    if(conTel.length) h+='<p class="as-m" style="margin:8px 0 0">📞 '+conTel.length+' reporte'+(conTel.length===1?'':'s')+' con aviso telefónico: recibidos en '+durTxt(median(tRec(conTel)))+' (mediana) frente a '+durTxt(median(tRec(R.filter(function(r){return !r.avisoTel;}))))+' sin aviso. Si hubo llamada, la respuesta real pudo ser antes del “Recibido”.</p>';
-    h+='</div>';
+    if(conTel.length) hRep+='<p class="as-m" style="margin:8px 0 0">📞 '+conTel.length+' reporte'+(conTel.length===1?'':'s')+' con aviso telefónico: recibidos en '+durTxt(median(tRec(conTel)))+' (mediana) frente a '+durTxt(median(tRec(R.filter(function(r){return !r.avisoTel;}))))+' sin aviso. Si hubo llamada, la respuesta real pudo ser antes del “Recibido”.</p>';
+    hRep+='</div>';
+    if(!SUP) h+=hRep;
     // tareas urgentes
     var TU=T.filter(function(t){return t.urgente && t.estado!=='Anulada';});
     h+='<div class="as-card"><h3>Tareas urgentes</h3><p class="m">'+TU.length+' en el período · '+T.filter(function(t){return t.estado==='Anulada';}).length+' anuladas.</p>'+
@@ -3165,14 +3225,14 @@ var AdminApp = (function(){
     function grupo(key, lbl){ var G={}; R.forEach(function(r){ var k=key(r); var g=G[k]=G[k]||{n:0,u:0,d:0,c:0,rec:[]}; g.n++; if(r.urgente) g.u++; if(r.estado==='Derivado') g.d++; if(r.estado==='Resuelto'||r.estado==='Descartado') g.c++; if(r.recibido) g.rec.push(minEntre(r.at,r.recibido)); });
       return Object.keys(G).sort(function(a,b){return G[b].n-G[a].n;}).map(function(k){ var g=G[k]; return '<tr><td>'+lbl(k)+'</td><td>'+g.n+'</td><td>'+g.u+'</td><td>'+g.d+'</td><td>'+g.c+'</td><td>'+durTxt(median(g.rec))+'</td></tr>'; }); }
     var HG=['','Reportes','Urgentes','Derivados','Cerrados aquí','Hasta recibido (med.)'];
-    h+='<div class="two"><div class="as-card"><h3>Por lugar</h3>'+tabla(['Lugar'].concat(HG.slice(1)), grupo(function(r){return r.torre;}, function(k){ return torreTag(k)+' '+hEsc(k==='Común'?'Áreas comunes':k); }))+'</div>'+
+    if(!SUP) h+='<div class="two"><div class="as-card"><h3>Por lugar</h3>'+tabla(['Lugar'].concat(HG.slice(1)), grupo(function(r){return r.torre;}, function(k){ return torreTag(k)+' '+hEsc(k==='Común'?'Áreas comunes':k); }))+'</div>'+
       '<div class="as-card"><h3>Por tipo</h3>'+tabla(['Tipo'].concat(HG.slice(1)), grupo(function(r){return r.categoria;}, function(k){ return catIco(k)+' '+hEsc(k); }))+'</div></div>';
     // pautas por día
     var D={}; A.pautas.forEach(function(p){ var d=D[p.fecha]=D[p.fecha]||{e:0,h:0}; d.e+=p.esperadas; d.h+=p.hechas; });
     var dk=Object.keys(D).sort().reverse();
     h+='<div class="as-card"><h3>Cumplimiento de pautas por día</h3><p class="m">Tareas de pauta marcadas sobre las esperadas. Las esperadas se calculan con las pautas y asignaciones actuales: si cambiaste una pauta, los días anteriores pueden verse distintos.</p>'+
       tabla(['Día','Hechas','Esperadas','%'], dk.map(function(k){ var d=D[k], p=d.e?Math.round(d.h*100/d.e):0; return '<tr><td class="mono">'+k.split('-').reverse().join('/')+'</td><td>'+d.h+'</td><td>'+d.e+'</td><td><span class="minibar"><i style="width:'+p+'%"></i></span> '+p+'%</td></tr>'; }))+'</div>';
-    h+='<div class="as-card"><h3>Descargar datos (CSV para Excel)</h3><p class="m">Del mismo período. El registro de eventos es la historia completa: cada acción con fecha, hora y quién.</p><div class="btn-row wrap"><button class="btn btn-ghost btn-sm" onclick="AdminApp.csv(\'eventos\')">Eventos ('+A.eventos.length+')</button><button class="btn btn-ghost btn-sm" onclick="AdminApp.csv(\'reportes\')">Reportes ('+R.length+')</button><button class="btn btn-ghost btn-sm" onclick="AdminApp.csv(\'tareas\')">Tareas ('+T.length+')</button><button class="btn btn-ghost btn-sm" onclick="AdminApp.csv(\'pautas\')">Pautas por día</button></div></div>';
+    h+='<div class="as-card"><h3>Descargar datos (CSV para Excel)</h3><p class="m">Del mismo período. El registro de eventos es la historia completa: cada acción con fecha, hora y quién.</p><div class="btn-row wrap"><button class="btn btn-ghost btn-sm" onclick="AdminApp.csv(\'eventos\')">Eventos ('+A.eventos.length+')</button>'+(SUP?'':'<button class="btn btn-ghost btn-sm" onclick="AdminApp.csv(\'reportes\')">Reportes ('+R.length+')</button>')+'<button class="btn btn-ghost btn-sm" onclick="AdminApp.csv(\'tareas\')">Tareas ('+T.length+')</button><button class="btn btn-ghost btn-sm" onclick="AdminApp.csv(\'pautas\')">Pautas por día</button></div></div>';
     return h;
   }
   function csv(tipo){
@@ -3195,7 +3255,7 @@ var AdminApp = (function(){
   function selAll(on){ filtrados().filter(abierto).forEach(function(r){ if(on) AD.sel[r.id]=1; else delete AD.sel[r.id]; }); renderList(); }
   function reload(){ loadView(); poll(); }
 
-  return { openLogin:openLogin, doLogin:doLogin, logout:logout, resume:resume, go:go, render:render, renderTabs:renderTabs, renderList:renderList, reload:reload, sound:sound,
+  return { startSup:startSup, isSup:isSup, openLogin:openLogin, doLogin:doLogin, logout:logout, resume:resume, go:go, render:render, renderTabs:renderTabs, renderList:renderList, reload:reload, sound:sound,
     filtro:filtro, sel:selOne, selAll:selAll, detalle:detalle, recibir:recibir, cerrarForm:cerrarForm, cerrar:cerrar, exportar:exportar, relote:relote, tel:tel,
     tfCheck:tfCheck, crearTarea:crearTarea, asignar:asignar, anularForm:anularForm, anular:anular, loadAnalisis:loadAnalisis, preset:preset, csv:csv };
 })();
