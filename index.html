@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#08101E">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Limpieza">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Limpieza · Jardines de Vicuña Mackenna</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,6 +21,7 @@
    Pega aquí la URL de la implementación de Apps Script (termina en /exec).
    Es la misma para todos: personal, Supervisora y Administración. */
 window.API_URL = 'https://script.google.com/macros/s/AKfycbxTJFS1rUXHTtmjzwVp5o5XznCtrHcgkysqUtaGtCW56fa1ciab1KJNUXMho75c7yqzfA/exec';
+window.APP_VERSION = '20261206-130807';
 /* Opcional: dirección pública de esta página, para los QR (déjalo vacío para usar la dirección actual). */
 window.APP_URL = '';
 </script>
@@ -1125,6 +1133,87 @@ body,#aseoRoot{
 .ad-logo{background:linear-gradient(145deg,#1B4F66,#0E3346); box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 @media print{ body,#aseoRoot{background:#fff!important} }
 
+/* ===== v1.10 · Fotos de respaldo del personal ===== */
+#aseoRoot .rsp{margin:10px 0 2px; padding:12px; border-radius:16px; border:1px dashed rgba(150,190,235,.28); background:rgba(255,255,255,.03)}
+#aseoRoot .rsp.rsp-on{border:2px solid #1FC8E3; background:rgba(31,200,227,.08)}
+#aseoRoot .rsp-th{display:flex; gap:8px; margin-bottom:10px; align-items:center}
+#aseoRoot .rsp-th img{width:64px; height:64px; object-fit:cover; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:#0E1A2D}
+#aseoRoot .rsp-th img.pend{opacity:.6; outline:2px dashed #E0A045; outline-offset:-2px}
+#aseoRoot .rsp-th .more{font-weight:700; color:var(--soft)}
+#aseoRoot .rsp-btn{display:flex; align-items:center; justify-content:center; gap:10px; min-height:54px; border-radius:14px; cursor:pointer; font-weight:800; font-size:1.05rem; color:#04212A; background:#1FC8E3; background-image:linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 55%); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(31,200,227,.22)}
+#aseoRoot .rsp-btn svg{width:22px; height:22px}
+#aseoRoot .rsp-hint{margin:8px 2px 0; font-size:.9rem; color:var(--soft)}
+#aseoRoot .rsp-n{display:inline-flex; align-items:center; gap:4px; margin-left:8px; font-size:.85rem; color:#7FE6F5}
+#aseoRoot .rsp-n svg{width:15px; height:15px}
+.tz-fotos .as-m svg{width:16px; height:16px; vertical-align:-3px}
+.tz-fth{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px}
+.tz-fth a{display:flex; flex-direction:column; gap:4px; text-decoration:none; color:var(--text-dim); flex:none}
+.tz-fth img{width:84px; height:84px; object-fit:cover; border-radius:12px; border:1px solid rgba(150,190,235,.25)}
+.tz-fth small{font-size:.75rem}
+#aseoRoot .pgroup.folded{position:relative}
+#aseoRoot .rsp-mini{display:inline-flex; align-items:center; gap:8px; margin:8px 0 2px; min-height:44px; padding:0 14px; border-radius:12px; cursor:pointer; font-weight:700; color:#7FE6F5; border:1px solid rgba(31,200,227,.45); background:rgba(31,200,227,.08)}
+#aseoRoot .rsp-mini svg{width:18px; height:18px}
+#aseoRoot .rsp-th img,.tz-fth img{font-size:0; color:transparent}
+
+/* ===== v1.11 · Etapa 1: horarios, ausencias y calidad ===== */
+#aseoRoot .hl,#aseoRoot .cub{display:flex; align-items:center; gap:8px; margin:-2px 0 10px; padding:8px 12px; border-radius:12px; font-weight:700; font-size:.95rem}
+#aseoRoot .hl{background:rgba(224,160,69,.14); color:#F7C66B; border:1px solid rgba(224,160,69,.35)}
+#aseoRoot .hl.late{background:rgba(239,116,104,.16); color:#FF9A8F; border-color:rgba(239,116,104,.5)}
+#aseoRoot .cub{background:rgba(31,200,227,.10); color:#7FE6F5; border:1px solid rgba(31,200,227,.3)}
+#aseoRoot .hl svg,#aseoRoot .cub svg{width:18px; height:18px; flex:none}
+#aseoRoot .aus-msg{display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:16px; background:rgba(150,190,235,.08); border:1px solid rgba(150,190,235,.25)}
+#aseoRoot .aus-msg span{color:var(--soft)}
+.ed-hora{display:flex; gap:8px; align-items:center}
+.ed-hora .as-input{max-width:160px}
+.cu-cub{display:block; font-size:.78rem; color:#7FE6F5}
+.cu-aus{display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 14px 0}
+.cu-aus svg{width:16px; height:16px; vertical-align:-3px}
+.aus-l{display:flex; flex-direction:column; gap:10px}
+.aus-r{display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.03)}
+.aus-n{display:flex; gap:10px; align-items:center}
+.aus-n small{display:block; color:var(--text-dim); font-size:.8rem}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.kpi-btn{cursor:pointer; text-align:left; font:inherit; color:inherit}
+.kpi-btn:hover{border-color:var(--accent)}
+.tz-aus{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 14px; padding:10px 14px; border-radius:12px; border:1px solid rgba(31,200,227,.3); background:rgba(31,200,227,.08)}
+.tz-aus svg{width:18px; height:18px; color:#7FE6F5}
+.tz-aus span{flex:1; min-width:200px}
+.allok-a{padding:10px 12px; border-radius:10px; background:rgba(79,195,154,.14); color:#7FE0B8; margin-bottom:10px; font-weight:600}
+.cq-l{display:flex; flex-direction:column; gap:8px}
+.cq-r{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:12px; min-height:56px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:inherit; font:inherit; cursor:pointer}
+.cq-r:hover{border-color:var(--accent)}
+.cq-t{flex:1; min-width:0}
+.cq-t small{display:block; color:var(--text-dim); font-size:.8rem}
+.cq-av{font-weight:800; font-variant-numeric:tabular-nums}
+.cq-av.ok{color:var(--ok)} .cq-av.warn{color:var(--warn)}
+.cq-hoy{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.cq-hoy li{display:flex; align-items:center; gap:8px}
+.cq-hoy small{margin-left:auto; color:var(--text-dim)}
+.cq-n{display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:7px; font-weight:800; font-size:.85rem; color:#0B1526}
+.cq-n.n1,.cq-n.n2{background:#EF7468} .cq-n.n3{background:#E0A045} .cq-n.n4,.cq-n.n5{background:#4FC39A}
+.cq-notas{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px}
+.cq-b{display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px; min-height:64px; border-radius:12px; border:2px solid var(--line); background:rgba(255,255,255,.03); color:inherit; font:inherit; cursor:pointer}
+.cq-b b{font-size:1.4rem} .cq-b span{font-size:.72rem; color:var(--text-dim)}
+.cq-b.on.n1,.cq-b.on.n2{border-color:#EF7468; background:rgba(239,116,104,.16)}
+.cq-b.on.n3{border-color:#E0A045; background:rgba(224,160,69,.16)}
+.cq-b.on.n4,.cq-b.on.n5{border-color:#4FC39A; background:rgba(79,195,154,.16)}
+.cq-foto{display:flex; align-items:center; gap:10px; margin-top:12px; padding:10px 12px; min-height:48px; border-radius:12px; border:1px dashed var(--line-strong); cursor:pointer; color:var(--text-dim)}
+.cq-foto svg{width:20px; height:20px}
+.cq-foto img{width:56px; height:56px; object-fit:cover; border-radius:8px}
+.cq-tl{margin-top:4px}
+
+/* ===== v1.13 · App instalable ===== */
+.pwa-bar{position:fixed; left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:9000; display:flex; align-items:center; gap:12px; padding:12px 12px 12px 14px; border-radius:18px; background:rgba(13,26,46,.97); border:1px solid rgba(31,200,227,.45); box-shadow:0 14px 34px rgba(0,0,0,.5); color:#E6EDF7; max-width:520px; margin:0 auto}
+.pwa-bar img{border-radius:10px; flex:none}
+.pwa-t{display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; font-size:.9rem}
+.pwa-t span{color:#98A8C2}
+.pwa-ok{min-height:44px; padding:0 16px; border:0; border-radius:12px; font:800 .95rem 'Public Sans',sans-serif; color:#04212A; background:#1FC8E3; cursor:pointer; flex:none}
+.pwa-x{min-width:44px; min-height:44px; border:0; background:transparent; color:#98A8C2; font-size:1.1rem; cursor:pointer; flex:none}
+.pwa-upd{position:fixed; left:12px; right:12px; top:calc(10px + env(safe-area-inset-top)); z-index:9500; display:flex; align-items:center; gap:12px; padding:10px 10px 10px 16px; border-radius:14px; background:#1FC8E3; color:#04212A; font-weight:700; box-shadow:0 10px 28px rgba(0,0,0,.45); max-width:520px; margin:0 auto}
+.pwa-upd span{flex:1}
+.pwa-upd button{min-height:44px; padding:0 16px; border:0; border-radius:10px; background:#04212A; color:#fff; font:800 .95rem 'Public Sans',sans-serif; cursor:pointer}
+.pwa-bar.hidden,.pwa-upd.hidden{display:none}
+
 </style>
 </head>
 <body>
@@ -1345,11 +1434,13 @@ function renderAseoAdmin(){
   if(!C.length) h+='<p class="as-m">No hay personal de Limpieza con nombre. Asígnalo abajo, en “Personal, códigos y perfiles”.</p>';
   C.forEach(function(c){
     var p=c.total?Math.round(c.hechas/c.total*100):0, open=ASEO.openP===c.codigo;
-    var st=!c.total?['Sin pauta hoy','']:c.hechas===c.total?['Completa','ok']:c.hechas?['En curso','warn']:['Sin iniciar','red'];
+    var st=c.ausente?['No vino hoy','st-rec']:!c.total?['Sin pauta hoy','']:c.hechas===c.total?['Completa','ok']:c.hechas?['En curso','warn']:['Sin iniciar','red'];
     h+='<div class="cu'+(open?' open':'')+'"><button class="cu-h" onclick="ASEO.openP=(ASEO.openP===\''+c.codigo+'\'?\'\':\''+c.codigo+'\');renderAseoAdmin()" aria-expanded="'+open+'">'+
-      '<span class="cu-n"><b>'+aEsc(c.nombre)+'</b> <span class="as-m mono">'+aEsc(c.codigo)+'</span></span><span class="pill '+st[1]+'">'+st[0]+'</span>'+
+      '<span class="cu-n"><b>'+aEsc(c.nombre)+'</b> <span class="as-m mono">'+aEsc(c.codigo)+'</span>'+(c.cubre&&c.cubre.length?'<small class="cu-cub">Cubre '+c.cubre.length+' espacio'+(c.cubre.length===1?'':'s')+' hoy</small>':'')+'</span><span class="pill '+st[1]+'">'+st[0]+'</span>'+
       (c.total?'<span class="as-bar cu-b"><i style="width:'+p+'%"></i></span><span class="mono cu-x">'+c.hechas+'/'+c.total+'</span>':'')+'<span class="chev">'+(open?'▾':'▸')+'</span></button>';
     if(open){
+      h+='<div class="cu-aus">'+(c.ausente?'<span class="as-m">Marcada como ausente hoy. Su pauta la cubren otras personas.</span><button class="btn btn-ghost btn-sm" onclick="ausAbrir(\''+c.codigo+'\')">Ver reparto</button><button class="btn btn-ghost btn-sm" onclick="ausQuitar(\''+c.codigo+'\')">Sí vino</button>':'<button class="btn btn-ghost btn-sm" onclick="ausAbrir(\''+c.codigo+'\')">'+Icon('users')+' Hoy no viene</button>'+(c.cubre&&c.cubre.length?'<span class="as-m">Hoy cubre: '+aEsc(c.cubre.join(', '))+'</span>':''))+'</div>';
+      if(c.ausente){ h+='</div>'; return; }
       if(!c.total){
         h+='<div class="cu-d"><p class="as-m" style="margin:0 0 8px">'+(c.asignados?'Tiene '+c.asignados+' espacio'+(c.asignados===1?'':'s')+' asignado'+(c.asignados===1?'':'s')+', pero ninguno toca hoy según su frecuencia.':'No tiene ningún espacio asignado, por eso no ve tareas en su pauta.')+'</p>'+
           '<div class="btn-row wrap" style="margin-top:0"><button class="btn btn-primary btn-sm" onclick="aseoAsignarA(\''+c.codigo+'\')">Asignarle espacios</button><button class="btn btn-ghost btn-sm" onclick="AdminApp.go(\'tareas\')">Enviarle una tarea</button></div></div>';
@@ -1482,7 +1573,8 @@ function aseoEdRender(scroll){
   });
   h+='<button class="btn btn-ghost btn-sm" onclick="ASEO.ed.tareas.push(\'\');aseoEdRender(document.querySelector(\'.modal\').scrollTop+200)">＋ Agregar tarea</button></div>';
   var dias=aseoDiasDe(e.frecuencia);
-  h+='<div class="as-blk"><b>Cuándo</b><div class="chip-row">'+['Todos los días','Lunes a viernes','Fin de semana'].map(function(f){return '<span class="chip '+(e.frecuencia===f?'selected':'')+'" onclick="aseoEdFrec(\''+f+'\')">'+f+'</span>';}).join('')+'<span class="chip '+(dias?'selected':'')+'" onclick="aseoEdFrec(\'dias\')">Elegir días</span></div>'+(dias?aseoDiasChips(dias,'aseoEdDia')+'<div class="as-m" style="margin-top:6px">Se hace: '+aEsc(aseoFrecLbl(e.frecuencia))+'</div>':'')+'</div>';
+  h+='<div class="as-blk"><b>Cuándo</b><div class="chip-row">'+['Todos los días','Lunes a viernes','Fin de semana'].map(function(f){return '<span class="chip '+(e.frecuencia===f?'selected':'')+'" onclick="aseoEdFrec(\''+f+'\')">'+f+'</span>';}).join('')+'<span class="chip '+(dias?'selected':'')+'" onclick="aseoEdFrec(\'dias\')">Elegir días</span></div>'+(dias?aseoDiasChips(dias,'aseoEdDia')+'<div class="as-m" style="margin-top:6px">Se hace: '+aEsc(aseoFrecLbl(e.frecuencia))+'</div>':'')+
+    '<label class="as-lb" for="edHora">Terminar antes de <span class="as-m">(opcional)</span></label><div class="ed-hora"><input id="edHora" class="as-input" type="time" value="'+aEsc(e.horaLimite||'')+'" onchange="ASEO.ed.horaLimite=this.value">'+(e.horaLimite?'<button class="btn btn-ghost btn-sm" onclick="ASEO.ed.horaLimite=\'\';aseoEdRender(document.querySelector(\'.modal\').scrollTop)">Quitar hora</button>':'')+'</div><div class="as-m" style="margin-top:4px">Si pasa esa hora y quedan tareas, se avisa a la persona y aparece en “Para gestionar”.</div></div>';
   h+='<div class="as-blk"><b>Quién la hace</b><div class="chip-row"><span class="chip '+(todas?'selected':'')+'" onclick="aseoEdAsg(\'*\')">Todas las personas</span>'+
     (todas?'':personas.map(function(p){return '<span class="chip '+(e.asignados.indexOf(p.codigo)>-1?'selected':'')+'" onclick="aseoEdAsg(\''+p.codigo+'\')">'+aEsc(p.nombre)+' · '+p.codigo+'</span>';}).join(''))+'</div>'+
     (!todas&&!personas.length?'<div class="as-m">Primero asigna nombres con perfil Limpieza en “Personal, códigos y perfiles”.</div>':'')+
@@ -1512,7 +1604,7 @@ function aseoSaveEspacio(){
   var tareas=e.tareas.map(function(t){return t.trim();}).filter(Boolean);
   var etq=e.etiqueta.trim()||aseoLoc(e)||e.nombre.trim();
   var b=document.getElementById('asEdSave'); if(b){ b.disabled=true; b.textContent='Guardando…'; }
-  aseoReq({action:'aseoAdminSaveEspacio', espacio:{id:e.id, nombre:e.nombre.trim(), etiqueta:etq, torre:e.torre, piso:e.piso, zona:e.zona.trim(), frecuencia:e.frecuencia, activo:e.activo, tareas:tareas, asignados:e.asignados, plantilla:e.plantilla||''}}).then(function(res){
+  aseoReq({action:'aseoAdminSaveEspacio', espacio:{id:e.id, nombre:e.nombre.trim(), etiqueta:etq, torre:e.torre, piso:e.piso, zona:e.zona.trim(), frecuencia:e.frecuencia, activo:e.activo, tareas:tareas, asignados:e.asignados, plantilla:e.plantilla||'', horaLimite:e.horaLimite||''}}).then(function(res){
     if(res.success){ closeModal(); showToast('Pauta guardada'); aseoLoad(); }
     else { showToast(res.error||'No se pudo guardar'); if(b){ b.disabled=false; b.textContent='Guardar'; } }
   }).catch(function(){ showToast('Sin conexión: no se guardó'); if(b){ b.disabled=false; b.textContent='Guardar'; } });
@@ -1998,7 +2090,7 @@ function tzAlertasDe(torre, piso){ return ((TZ.data&&TZ.data.alertas)||[]).filte
 function renderTorres(){
   var host=document.getElementById('mainList'); if(!host) return;
   var h='<div class="ad-h"><div><h2>Torres</h2><p>Cómo va la pauta, piso por piso. Toca un piso para ver qué se hizo, qué falta y de quién es.</p></div>'+
-    '<div class="tz-mode"><span class="chip '+(TZ.modo==='hoy'?'selected':'')+'" role="button" tabindex="0" onclick="TZ.modo=\'hoy\';AdminApp.render()">Hoy</span><span class="chip '+(TZ.modo==='7d'?'selected':'')+'" role="button" tabindex="0" onclick="TZ.modo=\'7d\';AdminApp.render()">7 días</span><button class="btn btn-ghost btn-sm" onclick="tzLoad()">'+Icon('refresh')+' Actualizar</button><button class="btn btn-primary btn-sm" onclick="tzResumen()">'+Icon('print')+' Imprimir resumen de la semana</button></div></div>';
+    '<div class="tz-mode"><span class="chip '+(TZ.modo==='hoy'?'selected':'')+'" role="button" tabindex="0" onclick="TZ.modo=\'hoy\';AdminApp.render()">Hoy</span><span class="chip '+(TZ.modo==='7d'?'selected':'')+'" role="button" tabindex="0" onclick="TZ.modo=\'7d\';AdminApp.render()">7 días</span><button class="btn btn-ghost btn-sm" onclick="tzLoad()">'+Icon('refresh')+' Actualizar</button><button class="btn btn-ghost btn-sm" onclick="cqRonda()">'+Icon('check')+' Ronda de calidad</button><button class="btn btn-primary btn-sm" onclick="tzResumen()">'+Icon('print')+' Imprimir resumen de la semana</button></div></div>';
   if(TZ.err) h+='<div class="as-err">'+hEsc(TZ.err)+'</div>';
   var D=TZ.data;
   if(!D){ host.innerHTML=h+(TZ.loading?'<p class="as-m">Cargando…</p>':''); return; }
@@ -2010,7 +2102,9 @@ function renderTorres(){
   var sinA=E.filter(function(e){return e.sinAsignar;}).length;
   h+='<div class="kpis"><div class="kpi"><b>'+(pct===null?'—':pct+'%')+'</b><span>'+(TZ.modo==='hoy'?'Pauta de hoy':'Pauta de los últimos 7 días')+' ('+tot.h+' de '+tot.e+')</span></div>'+
     '<div class="kpi ok"><b>'+nv+'</b><span>Torre'+(nv===1?'':'s')+' en verde</span></div><div class="kpi warn"><b>'+na+'</b><span>En amarillo</span></div><div class="kpi'+(nr?' red':'')+'"><b>'+nr+'</b><span>En rojo</span></div>'+
-    '<div class="kpi'+(D.alertas.length?' red':'')+'"><b>'+D.alertas.length+'</b><span>Para gestionar</span></div></div>';
+    '<div class="kpi'+(D.alertas.length?' red':'')+'"><b>'+D.alertas.length+'</b><span>Para gestionar</span></div>'+
+    (D.calidad?'<button class="kpi kpi-btn'+(D.calidad.hoy>=D.calidad.meta?' ok':'')+'" onclick="cqRonda()"><b>'+D.calidad.hoy+'/'+D.calidad.meta+'</b><span>Rondas de calidad hoy'+(D.calidad.prom!==null?' · promedio '+String(D.calidad.prom).replace('.',',')+'/5 (30 días)':'')+'</span></button>':'')+'</div>';
+  if(D.ausentes && D.ausentes.length) h+='<div class="tz-aus">'+Icon('users')+'<span>Hoy no '+(D.ausentes.length===1?'viene':'vienen')+': <b>'+hEsc(D.ausentes.map(function(a){return a.nombre;}).join(', '))+'</b>. Su pauta está repartida.</span><button class="btn btn-ghost btn-sm" onclick="AdminApp.go(\'equipo\')">Ver en Equipo</button></div>';
   // torres
   h+='<div class="tz-grid">';
   TZ_T.forEach(function(t,ti){
@@ -2058,7 +2152,7 @@ function tzEsp(id){
 }
 function tzAlerta(i){
   var a=TZ.data.alertas[i]; if(!a) return;
-  if(a.tipo==='persona'){ var L=TZ.data.espacios.filter(function(e){ return e.codigos.indexOf(a.codigo)>-1; }); tzDetalle(a.titulo, '', L, [a]); return; }
+  if(a.tipo==='persona'||a.tipo==='avance'){ var L=TZ.data.espacios.filter(function(e){ return e.codigos.indexOf(a.codigo)>-1; }); tzDetalle(a.titulo, '', L, [a]); return; }
   if(a.espacio){ tzEsp(a.espacio); return; }
   if(a.torre==='Z'){ var z=TZ.data.espacios.filter(function(e){return e.torre==='Z'&&e.zona===a.zona;})[0]; if(z){ tzEsp(z.id); return; } }
   tzPiso(a.torre, a.piso===''?'T':String(parseInt(a.piso,10)));
@@ -2071,12 +2165,17 @@ function tzDetalle(titulo, torre, E, alertas){
   E.forEach(function(e){
     var pend=e.tareas.filter(function(t){return !t.hecho;}).length;
     h+='<div class="tz-e"><div class="tz-eh"><b>'+hEsc(e.torre==='Z'?e.nombre:(e.zona||e.nombre))+'</b>'+(e.plantilla?'<span class="pill pl">'+hEsc(e.plantilla)+'</span>':'')+'<span class="as-m">'+hEsc(aseoFrecLbl(e.frecuencia))+'</span></div>'+
-      '<div class="tz-who">'+(e.asignados.length?Icon('users')+' '+hEsc(e.asignados.join(', ')):'<span class="warn-t">Sin nadie asignado: nadie ve esta pauta.</span>')+(e.racha>=3?' · <span class="danger-t">'+e.racha+' días seguidos sin marcar</span>':'')+'</div>';
+      '<div class="tz-who">'+(e.asignados.length?Icon('users')+' '+hEsc(e.asignados.join(', ')):'<span class="warn-t">Sin nadie asignado: nadie ve esta pauta.</span>')+(e.racha>=3?' · <span class="danger-t">'+e.racha+' días seguidos sin marcar</span>':'')+'</div>'+
+      ((e.cubre&&e.cubre.length)?'<div class="tz-who">'+hEsc(e.cubre.join(' · '))+'</div>':'')+
+      (e.horaLimite?'<div class="tz-who"><span class="pill '+(pend&&e.tocaHoy&&TZ.data.ahora.slice(11,16)>=e.horaLimite?'red':'')+'">Antes de las '+hEsc(e.horaLimite)+'</span></div>':'')+
+      (e.calidad?'<div class="tz-who">Calidad: <span class="cq-n n'+e.calidad.nota+'">'+e.calidad.nota+'</span> el '+hEsc(e.calidad.fecha.split('-').reverse().slice(0,2).join('/'))+' · '+hEsc(e.calidad.por)+(e.calidad.com?' · “'+hEsc(e.calidad.com)+'”':'')+'</div>':'');
     if(!e.tocaHoy) h+='<p class="as-m" style="margin:6px 0">'+(e.sinAsignar?'Hoy no la ve nadie porque no está asignada.':'Hoy no le toca según su frecuencia.')+'</p>';
     else h+='<div class="as-m" style="margin:8px 0 4px">Hoy: '+(pend?'<b class="danger-t">'+pend+' pendiente'+(pend===1?'':'s')+'</b>':'<b style="color:var(--ok)">todo hecho</b>')+'</div><ul class="cu-l tz-tl">'+e.tareas.map(function(t){ return '<li class="'+(t.hecho?'d':'pend')+'"><span class="ck">'+(t.hecho?'✓':'')+'</span><span>'+hEsc(t.t)+(t.hecho?'<small>'+hEsc(t.por)+' · '+hEsc(t.hora)+'</small>':'<small>Pendiente</small>')+'</span></li>'; }).join('')+'</ul>';
+    if(e.fotos && e.fotos.length) h+='<div class="tz-fotos"><div class="as-m" style="margin:10px 0 6px">'+Icon('camera')+' Fotos de respaldo de hoy</div><div class="tz-fth">'+e.fotos.map(function(f){ return '<a href="'+hEsc(f.url.replace('&sz=w800','&sz=w1600'))+'" target="_blank" rel="noopener"><img src="'+hEsc(f.url)+'" alt="Foto de respaldo de '+hEsc(f.por)+' a las '+hEsc(f.hora)+'" loading="lazy"><small>'+hEsc(f.por.split(' ')[0])+' · '+hEsc(f.hora)+'</small></a>'; }).join('')+'</div></div>';
+    else if(e.tocaHoy && !pend) h+='<p class="as-m" style="margin:8px 0 0">Sin foto de respaldo hoy.</p>';
     h+='<div class="tz-wk" aria-label="Últimos 7 días">'+e.dias.map(function(d,i){ var q=d.e?Math.round(d.h*100/d.e):null; var dt=new Date(d.f+'T12:00:00'); var lab=TZ_DIAS[(dt.getDay()+6)%7]; return '<span class="tz-d" title="'+d.f.split('-').reverse().join('/')+': '+(d.e?d.h+' de '+d.e:'no toca')+'"><i class="'+tzCls(q)+'"></i><small>'+(i===6?'Hoy':lab)+'</small></span>'; }).join('')+'</div>';
     var c0=e.codigos.filter(function(c){return c!=='*';})[0]||'';
-    h+='<div class="btn-row wrap" style="margin-top:8px"><button class="btn btn-ghost btn-sm" onclick="tzTarea(\''+e.id+'\',\''+c0+'\')">Enviar tarea aquí</button><button class="btn btn-ghost btn-sm" onclick="tzEditar(\''+e.id+'\')">Editar pauta o asignación</button></div></div>';
+    h+='<div class="btn-row wrap" style="margin-top:8px"><button class="btn btn-ghost btn-sm" onclick="tzTarea(\''+e.id+'\',\''+c0+'\')">Enviar tarea aquí</button><button class="btn btn-ghost btn-sm" onclick="tzEditar(\''+e.id+'\')">Editar pauta o asignación</button><button class="btn btn-ghost btn-sm" onclick="cqEvaluarDesdeTorres(\''+e.id+'\')">'+Icon('check')+' Evaluar calidad</button></div></div>';
   });
   showModal(h);
 }
@@ -2160,6 +2259,123 @@ function tzResumen(){
     w.document.open(); w.document.write(html); w.document.close();
   }).catch(function(){ w.close(); showToast('Sin conexión: no se pudo armar el resumen'); });
 }
+
+/* ===================== Etapa 1: ausencias y rondas de calidad (Supervisora y Administración) ===================== */
+
+/* ---------- Ausencias: "Hoy no viene" ---------- */
+var AUS = { data: null, rep: {} };
+function ausAbrir(codigo){
+  showModal('<div class="dt-top"><button class="x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><p class="as-m">Preparando el reparto…</p>');
+  aseoReq({action:'ausenciaPropuesta', ausente:codigo}).then(function(res){
+    if(!res.success){ showModal('<div class="dt-top"><button class="x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><div class="as-err">'+hEsc(res.error||'No se pudo')+'</div>'); return; }
+    AUS.data=res; AUS.rep={};
+    res.items.forEach(function(i){ AUS.rep[i.id]=i.propuesto||''; });
+    ausRender();
+  }).catch(function(){ showToast('No se pudo conectar'); closeModal(); });
+}
+function ausCarga(){
+  var c={}; AUS.data.personas.forEach(function(p){ c[p.codigo]=p.carga; });
+  AUS.data.items.forEach(function(i){ var k=AUS.rep[i.id]; if(k && c[k]!==undefined && i.propuesto!==k) c[k]+=i.tareas; if(i.propuesto && c[i.propuesto]!==undefined && i.propuesto!==k) c[i.propuesto]-=i.tareas; });
+  return c;
+}
+function ausRender(){
+  var D=AUS.data, carga=ausCarga();
+  var h='<div class="dt-top"><span class="pill st-rec">Ausencia de hoy</span><button class="x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><h2>'+hEsc(D.ausente.nombre)+' no viene hoy</h2>';
+  if(!D.items.length) h+='<p class="as-m">Hoy no tiene espacios propios que cubrir. Igual queda registrado que no vino.</p>';
+  else {
+    h+='<p class="as-m" style="margin-top:0">Te propongo quién cubre cada espacio: primero quien ya trabaja en esa torre y con menos carga. Cámbialo si quieres.</p><div class="aus-l">';
+    D.items.forEach(function(i){
+      h+='<div class="aus-r"><div class="aus-n"><span class="tt t'+hEsc(i.torre)+'">'+(i.torre==='Z'?'AC':hEsc(i.torre))+'</span><span><b>'+hEsc(i.nombre)+'</b><small>'+i.tareas+' tarea'+(i.tareas===1?'':'s')+(i.compartido.length?' · también lo tiene '+hEsc(i.compartido.join(', ')):'')+'</small></span></div>';
+      if(i.compartido.length) h+='<span class="as-m">Lo sigue haciendo '+hEsc(i.compartido[0])+'</span>';
+      else h+='<label class="sr-only" for="aus_'+i.id+'">Quién cubre '+hEsc(i.nombre)+'</label><select id="aus_'+i.id+'" class="as-input aus-s" onchange="AUS.rep[\''+i.id+'\']=this.value;ausRender()"><option value="">Nadie (queda pendiente)</option>'+
+        D.personas.map(function(p){ return '<option value="'+p.codigo+'"'+(AUS.rep[i.id]===p.codigo?' selected':'')+'>'+hEsc(p.nombre)+' · '+(carga[p.codigo]||0)+' tareas hoy</option>'; }).join('')+'</select>';
+      h+='</div>';
+    });
+    h+='</div>';
+  }
+  var sin=D.items.filter(function(i){ return !i.compartido.length && !AUS.rep[i.id]; }).length;
+  if(sin) h+='<p class="warn-t" style="margin:10px 0 0">'+sin+' espacio'+(sin===1?'':'s')+' sin nadie: quedará'+(sin===1?'':'n')+' en rojo hoy.</p>';
+  h+='<div class="btn-row wrap" style="margin-top:14px"><button class="btn btn-primary" id="ausOk" onclick="ausGuardar()">'+(D.yaMarcada?'Guardar cambios':'Confirmar ausencia')+'</button><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button></div>';
+  showModal(h);
+}
+function ausGuardar(){
+  var b=document.getElementById('ausOk'); if(b){ b.disabled=true; b.textContent='Guardando…'; }
+  var rep={}; Object.keys(AUS.rep).forEach(function(k){ if(AUS.rep[k]) rep[k]=AUS.rep[k]; });
+  aseoReq({action:'ausenciaGuardar', ausente:AUS.data.ausente.codigo, reparto:rep}).then(function(res){
+    if(!res.success){ showToast(res.error||'No se pudo guardar'); if(b){ b.disabled=false; b.textContent='Confirmar ausencia'; } return; }
+    closeModal(); showToast(AUS.data.ausente.nombre+': ausencia registrada · '+res.cubiertos+' espacio'+(res.cubiertos===1?'':'s')+' cubierto'+(res.cubiertos===1?'':'s'));
+    if(typeof aseoLoad==='function') aseoLoad(); if(typeof tzLoad==='function') tzLoad(true);
+  }).catch(function(){ showToast('No se pudo conectar'); if(b){ b.disabled=false; } });
+}
+function ausQuitar(codigo){
+  aseoReq({action:'ausenciaQuitar', ausente:codigo}).then(function(res){
+    showToast(res.success?'Listo: vuelve a tener su pauta de hoy':(res.error||'No se pudo'));
+    if(typeof aseoLoad==='function') aseoLoad(); if(typeof tzLoad==='function') tzLoad(true);
+  }).catch(function(){ showToast('No se pudo conectar'); });
+}
+
+/* ---------- Rondas de calidad ---------- */
+var CQ = { data: null, nota: 0, com: '', foto: '', fotoB64: '', esp: null, busy: false };
+var CQ_NOTAS = [[1,'Muy mal'],[2,'Mal'],[3,'Regular'],[4,'Bien'],[5,'Excelente']];
+function cqRonda(){
+  showModal('<div class="dt-top"><button class="x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><p class="as-m">Buscando qué revisar…</p>');
+  aseoReq({action:'calidadSugeridos'}).then(function(res){
+    if(!res.success){ showToast(res.error||'No se pudo'); closeModal(); return; }
+    CQ.data=res; cqRondaRender();
+  }).catch(function(){ showToast('No se pudo conectar'); closeModal(); });
+}
+function cqRondaRender(){
+  var D=CQ.data, p=Math.min(100, Math.round(D.hechasHoy*100/Math.max(1,D.meta)));
+  var h='<div class="dt-top"><span class="pill">Ronda de calidad</span><button class="x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><h2>Revisados hoy: '+D.hechasHoy+' de '+D.meta+'</h2><div class="as-bar" style="margin:6px 0 14px"><i style="width:'+p+'%"></i></div>';
+  if(D.hechasHoy>=D.meta) h+='<div class="allok-a">Meta del día cumplida. Puedes seguir revisando si quieres.</div>';
+  h+='<p class="as-m" style="margin-top:0">Sugeridos: los que llevan más días sin revisar y ya tienen trabajo hecho hoy. Ve al lugar, míralo y ponle nota.</p>';
+  if(!D.sugeridos.length) h+='<p class="as-m">No quedan lugares por revisar hoy.</p>';
+  h+='<div class="cq-l">'+D.sugeridos.map(function(s){
+    var u=s.ultima?('Última: '+s.ultima.nota+'/5 hace '+(s.dias===0?'hoy':s.dias+' día'+(s.dias===1?'':'s'))):'Nunca revisado';
+    return '<button class="cq-r" onclick="cqEvaluar(\''+s.id+'\')"><span class="tt t'+hEsc(s.torre)+'">'+(s.torre==='Z'?'AC':hEsc(s.torre))+'</span><span class="cq-t"><b>'+hEsc(s.nombre)+'</b><small>'+hEsc(s.quien||'Sin asignar')+' · '+u+'</small></span><span class="cq-av '+(s.avance>=85?'ok':s.avance>=50?'warn':'')+'">'+s.avance+'%</span></button>';
+  }).join('')+'</div>';
+  if(D.hoyLista.length) h+='<h3 style="margin:16px 0 6px">Ya revisados hoy</h3><ul class="cq-hoy">'+D.hoyLista.map(function(r){ return '<li><span class="cq-n n'+r.nota+'">'+r.nota+'</span>'+hEsc(r.lugar)+'<small>'+hEsc(r.hora)+' · '+hEsc(r.por)+'</small></li>'; }).join('')+'</ul>';
+  showModal(h);
+}
+function cqEvaluar(id){
+  var e=null;
+  if(TZ.data) e=TZ.data.espacios.filter(function(x){ return x.id===id; })[0];
+  if(!e && CQ.data) { var s=CQ.data.sugeridos.filter(function(x){ return x.id===id; })[0]; if(s) e={id:s.id, nombre:s.nombre, torre:s.torre, piso:s.piso, zona:s.zona, tareas:[]}; }
+  if(!e) return;
+  CQ.esp=e; CQ.nota=0; CQ.com=''; CQ.foto=''; CQ.fotoB64=''; CQ.busy=false;
+  cqEvalRender();
+}
+function cqEvalRender(){
+  var e=CQ.esp, tit=e.torre==='Z'?e.nombre:'Torre '+e.torre+' · '+tzPisoLbl(e.piso)+(e.zona?' · '+e.zona:'');
+  var h='<div class="dt-top"><button class="btn btn-ghost btn-sm" onclick="'+(CQ.data?'cqRondaRender()':'closeModal()')+'">‹ Volver</button><button class="x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><h2>'+hEsc(tit)+'</h2>';
+  if(e.tareas && e.tareas.length) h+='<ul class="cu-l tz-tl cq-tl">'+e.tareas.map(function(t){ return '<li class="'+(t.hecho?'d':'pend')+'"><span class="ck">'+(t.hecho?'✓':'')+'</span><span>'+hEsc(t.t)+'<small>'+(t.hecho?hEsc(t.por)+' · '+hEsc(t.hora):'Pendiente')+'</small></span></li>'; }).join('')+'</ul>';
+  h+='<p class="as-lb" style="margin-top:12px">¿Cómo quedó?</p><div class="cq-notas" role="radiogroup" aria-label="Nota de calidad">'+CQ_NOTAS.map(function(n){ return '<button role="radio" aria-checked="'+(CQ.nota===n[0])+'" class="cq-b n'+n[0]+(CQ.nota===n[0]?' on':'')+'" onclick="CQ.nota='+n[0]+';cqEvalRender()"><b>'+n[0]+'</b><span>'+n[1]+'</span></button>'; }).join('')+'</div>';
+  h+='<label class="as-lb" for="cqCom">'+(CQ.nota&&CQ.nota<=2?'¿Qué faltó? <span class="danger-t">(obligatorio)</span>':'Comentario <span class="as-m">(opcional)</span>')+'</label><textarea id="cqCom" class="as-input" rows="2" maxlength="300" oninput="CQ.com=this.value" placeholder="Ej: quedó barro en la entrada del ascensor">'+hEsc(CQ.com)+'</textarea>';
+  h+='<label class="cq-foto">'+(CQ.foto?'<img src="'+CQ.foto+'" alt="Foto de la revisión">':Icon('camera'))+'<span>'+(CQ.foto?'Cambiar foto':'Agregar foto (opcional)')+'</span><input type="file" accept="image/*" capture="environment" hidden onchange="cqFoto(this)"></label>';
+  var ok=CQ.nota && !(CQ.nota<=2 && !CQ.com.trim());
+  h+='<div class="btn-row wrap" style="margin-top:14px"><button class="btn btn-primary" '+(ok&&!CQ.busy?'':'disabled')+' onclick="cqGuardar()">'+(CQ.busy?'Guardando…':'Guardar revisión')+'</button></div>';
+  var m=document.querySelector('#modalBg .modal'), st=m?m.scrollTop:0;
+  showModal(h); if(m) m.scrollTop=st;
+  var ta=document.getElementById('cqCom'); if(ta) ta.addEventListener('input', function(){ var b=document.querySelector('#modalBg .btn-primary'); if(b) b.disabled=!(CQ.nota && !(CQ.nota<=2 && !CQ.com.trim())); });
+}
+function cqFoto(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return;
+  var fr=new FileReader();
+  fr.onload=function(){ var img=new Image(); img.onload=function(){ var k=Math.min(1,1024/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height); CQ.foto=c.toDataURL('image/jpeg',.68); CQ.fotoB64=CQ.foto.split(',')[1]; cqEvalRender(); }; img.src=fr.result; };
+  fr.readAsDataURL(f);
+}
+function cqGuardar(){
+  if(CQ.busy) return; CQ.busy=true; cqEvalRender();
+  var cid='q'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+  aseoReq({action:'calidadGuardar', espacio:CQ.esp.id, nota:CQ.nota, comentario:CQ.com.trim(), foto_base64:CQ.fotoB64||'', cid:cid}).then(function(res){
+    CQ.busy=false;
+    if(!res.success){ showToast(res.error||'No se pudo guardar'); cqEvalRender(); return; }
+    showToast('Revisión guardada: '+CQ.nota+'/5');
+    if(typeof tzLoad==='function') tzLoad(true);
+    if(CQ.data) cqRonda(); else closeModal();
+  }).catch(function(){ CQ.busy=false; showToast('No se pudo conectar. Intenta de nuevo.'); cqEvalRender(); });
+}
+function cqEvaluarDesdeTorres(id){ CQ.data=null; cqEvaluar(id); }
 
 </script>
 <script>
@@ -2631,18 +2847,56 @@ function tzResumen(){
   function taskBtn(ref, text, done, extra, special){
     return '<button class="task '+(done?'adone':'')+(special?' special':'')+'" data-a="chk" data-v="'+esc(ref)+'" data-t="'+esc(text)+'" aria-pressed="'+(done?'true':'false')+'"><span class="bx">✓</span><span class="tx">'+(special?'<span class="from">'+esc(special===true?'Tarea nueva':special)+(extra?' · '+esc(extra):'')+'</span><br>':'')+esc(text)+'</span></button>';
   }
+  /* Hora límite y cobertura de un lugar */
+  function ahoraHM(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+  function metaEsp(e, done){
+    var h='';
+    if(e.horaLimite && !done){ var late=ahoraHM()>=e.horaLimite; h+='<div class="hl'+(late?' late':'')+'">'+Icon(late?'alert':'bell')+(late?'Se pasó la hora: debía estar antes de las '+esc(e.horaLimite):'Terminar antes de las '+esc(e.horaLimite))+'</div>'; }
+    if(e.cubre) h+='<div class="cub">'+Icon('users')+'Hoy cubres a '+esc(e.cubre)+'</div>';
+    return h;
+  }
+  function revisarHoras(){
+    if(!S.code || !S.pauta || !S.pauta.espacios) return;
+    var hoy=S.hoy||'', av=lsGet('aseo_av', {}); if(av.f!==hoy) av={f:hoy, k:{}};
+    var now=new Date(), nm=now.getHours()*60+now.getMinutes(), msg='', fuerte=false;
+    S.pauta.espacios.forEach(function(e){
+      if(!e.horaLimite) return;
+      var pend=e.tareas.filter(function(t){ return !t.hecho; }).length; if(!pend) return;
+      var p=e.horaLimite.split(':'), lim=(+p[0])*60+(+p[1]), falta=lim-nm, nom=e.etiqueta||e.nombre;
+      if(falta<=0 && !av.k[e.id+'v']){ av.k[e.id+'v']=1; av.k[e.id+'p']=1; msg='⏰ Se pasó la hora de '+nom+' (antes de las '+e.horaLimite+')'; fuerte=true; }
+      else if(falta>0 && falta<=30 && !av.k[e.id+'p']){ av.k[e.id+'p']=1; if(!msg) msg='⏰ Quedan '+falta+' min para terminar '+nom; }
+    });
+    lsSet('aseo_av', av);
+    if(msg){ if(window.Alarma) Alarma.beep(fuerte?2:1); try{ navigator.vibrate && navigator.vibrate(fuerte?[300,150,300]:[200]); }catch(e){} S.toast=msg; clearTimeout(toastT); toastT=setTimeout(function(){ S.toast=''; S.keep=true; render(); }, 6000); S.keep=true; render(); }
+  }
+  /* Fotos de respaldo: se suben al terminar un lugar o una tarea urgente; se borran solas pasados unos días. */
+  function fotosDe(ref){
+    var srv=(S.fotos && S.fotos[ref]) || [], ids={};
+    srv.forEach(function(f){ ids[f.id]=1; });
+    var loc=(S.fotosLocal||[]).filter(function(f){ return f.ref===ref && !ids[f.id]; });
+    return srv.map(function(f){ return {src:f.url, hora:f.hora}; }).concat(loc.map(function(f){ return {src:f.src, hora:f.hora, pend:true}; }));
+  }
+  function fotoBox(ref, destacar){
+    var L=fotosDe(ref), n=L.length;
+    var h='<div class="rsp'+(destacar&&!n?' rsp-on':'')+'">';
+    if(n) h+='<div class="rsp-th">'+L.slice(-4).map(function(f){ return '<img alt="Foto de respaldo'+(f.hora?' de las '+esc(f.hora):'')+'" src="'+esc(f.src)+'"'+(f.pend?' class="pend"':'')+' loading="lazy">'; }).join('')+(n>4?'<span class="more">+'+(n-4)+'</span>':'')+'</div>';
+    h+='<label class="rsp-btn"><input type="file" class="rfile" data-ref="'+esc(ref)+'" accept="image/*" capture="environment" hidden>'+Icon('camera')+'<span>'+(n?'Otra foto de respaldo':'Foto de respaldo')+'</span></label>';
+    if(destacar&&!n) h+='<p class="rsp-hint">¿Terminaste? Saca una foto como respaldo de tu trabajo.</p>';
+    return h+'</div>';
+  }
   /* Tarea urgente: primero “La vi, voy” (queda registrado), después “Hecha”. Una vez hecha no se desmarca. */
   function urgCard(t){
     var st = t.hecho ? 'done' : t.visto ? 'vista' : 'nueva';
     var h = '<div class="utask '+st+'"><div class="ut-top"><span class="ut-tag">Urgente</span><span class="ut-h">'+esc(t.hora||'')+(t.por?' · '+esc(t.por):'')+'</span></div><p>'+esc(t.texto)+'</p>';
     if(st==='nueva') h += '<button class="abtn primary awide" data-a="visto" data-v="'+esc(t.id)+'">👀 La vi, voy</button><div class="ahint" style="margin:8px 2px 0">Confirma que la viste. Después podrás marcarla como hecha.</div>';
     else if(st==='vista') h += '<button class="abtn ok awide" data-a="chk" data-v="T:'+esc(t.id)+'" data-t="'+esc(t.texto)+'">✓ Marcar hecha</button>';
-    else h += '<div class="ut-ok">✓ Hecha</div>';
+    else h += '<div class="ut-ok">✓ Hecha</div>'+fotoBox('T:'+t.id, true);
     return h+'</div>';
   }
   function vPauta(){
     var pg = progress(); var d = new Date(); var dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
     var h = '<p class="hello" style="font-size:1.45rem">Hoy, '+dias[d.getDay()]+' '+d.getDate()+'</p>';
+    if(S.pauta.ausente && !pg.tot) return h+'<div class="aus-msg"><b>Hoy estás marcada como ausente.</b><span>Tu pauta la están cubriendo tus compañeras. Si viniste a trabajar, avísale a la Supervisora para que te la devuelva.</span></div>';
     if(!pg.tot) return h+'<p class="hello-s">No tienes tareas asignadas para hoy.</p><p class="ahint" style="margin-left:0">Cuando Administración te asigne una pauta o te mande una tarea, aparecerá aquí.</p>';
     h += '<p class="hello-s" style="margin-bottom:10px">'+pg.ok+' de '+pg.tot+' tareas hechas</p><div class="prog" style="margin:0 0 16px"><i style="width:'+Math.round(pg.ok/pg.tot*100)+'%"></i></div>';
     if(pg.ok===pg.tot) h += '<div class="allok">🎉 ¡Pauta del día completa! Gracias, '+esc(S.user)+'.</div>';
@@ -2653,8 +2907,9 @@ function tzResumen(){
     S.pauta.espacios.forEach(function(e){
       var c=0; e.tareas.forEach(function(t){ if(t.hecho) c++; });
       var done = c===e.tareas.length, open = !done || S.open[e.id];
-      if(!open){ h += '<div class="pgroup folded"><h3 data-a="fold" data-v="'+esc(e.id)+'">✓ '+esc(e.etiqueta||e.nombre)+'<span class="c">'+c+'/'+e.tareas.length+'</span></h3></div>'; return; }
-      h += '<div class="pgroup"><h3'+(done?' class="tg" data-a="fold" data-v="'+esc(e.id)+'"':'')+'>'+esc(e.etiqueta||e.nombre)+'<span class="c">'+c+'/'+e.tareas.length+'</span></h3>'+e.tareas.map(function(t){ return taskBtn(taskRefE(e.id,t.i), t.t, t.hecho); }).join('')+'</div>';
+      var nf=fotosDe('E:'+e.id).length;
+      if(!open){ h += '<div class="pgroup folded"><h3 data-a="fold" data-v="'+esc(e.id)+'">✓ '+esc(e.etiqueta||e.nombre)+(nf?'<span class="rsp-n">'+Icon('camera')+nf+'</span>':'')+'<span class="c">'+c+'/'+e.tareas.length+'</span></h3>'+(nf?'':'<label class="rsp-mini"><input type="file" class="rfile" data-ref="'+esc('E:'+e.id)+'" accept="image/*" capture="environment" hidden>'+Icon('camera')+'Foto de respaldo</label>')+'</div>'; return; }
+      h += '<div class="pgroup"><h3'+(done?' class="tg" data-a="fold" data-v="'+esc(e.id)+'"':'')+'>'+esc(e.etiqueta||e.nombre)+'<span class="c">'+c+'/'+e.tareas.length+'</span></h3>'+metaEsp(e, done)+e.tareas.map(function(t){ return taskBtn(taskRefE(e.id,t.i), t.t, t.hecho); }).join('')+(c>0?fotoBox('E:'+e.id, done):'')+'</div>';
     });
     return h;
   }
@@ -2683,7 +2938,7 @@ function tzResumen(){
     var sp=S.space, c=0; sp.tareas.forEach(function(t){ if(t.hecho) c++; });
     var sv = !!savedMap()[sp.id];
     var h = '<div class="spacehead"><span style="font-size:2rem">📍</span><div><h2>'+esc(sp.nombre)+'</h2><p>'+esc(sp.etiqueta||'')+'</p><p>'+esc(frecTxt(sp.frecuencia))+' · validado con tu código'+(S.offlineSpace?' · sin internet':'')+'</p></div></div>';
-    h += '<div class="pgroup"><h3>Qué hacer aquí<span class="c">'+c+'/'+sp.tareas.length+'</span></h3>'+(sp.tareas.length?sp.tareas.map(function(t){ return taskBtn(taskRefE(sp.id,t.i), t.t, t.hecho); }).join(''):'<p class="ahint" style="margin-left:0">Este espacio todavía no tiene tareas.</p>')+'</div>';
+    h += '<div class="pgroup"><h3>Qué hacer aquí<span class="c">'+c+'/'+sp.tareas.length+'</span></h3>'+metaEsp(sp, c===sp.tareas.length)+(sp.tareas.length?sp.tareas.map(function(t){ return taskBtn(taskRefE(sp.id,t.i), t.t, t.hecho); }).join(''):'<p class="ahint" style="margin-left:0">Este espacio todavía no tiene tareas.</p>')+(sp.tareas.length?fotoBox('E:'+sp.id, c===sp.tareas.length):'')+'</div>';
     h += '<button class="save '+(sv?'aon':'')+'" data-a="savesp">'+(sv?'✓ Pauta guardada en tu celular':'⬇️ Guardar esta pauta en mi celular')+'</button><p class="ahint">'+(sv?'La verás aunque no haya internet en el subterráneo.':'Así la tienes aunque no haya internet en el subterráneo.')+'</p>';
     return h;
   }
@@ -2778,10 +3033,13 @@ function tzResumen(){
   var seenUrg = null;
   function applyHome(res, fresh){
     S.pauta = res.pauta || {espacios:[],puntuales:[]}; S.reportes = res.reportes || []; S.hoy = res.hoy || '';
+    if(res.fotos) S.fotos = res.fotos; if(res.respaldoDias) S.respaldoDias = res.respaldoDias;
+    if(res.fotos && S.fotosLocal && S.fotosLocal.length && !queue().some(function(i){ return i.p.action==='aseoRespaldo'; })) S.fotosLocal=[]; // ya está todo en el servidor
     // Aviso cuando llega una tarea urgente nueva (sonido y vibración si el celular lo permite)
     var ids = S.pauta.puntuales.filter(function(t){ return t.urgente && !t.visto && !t.hecho; }).map(function(t){ return t.id; });
     if(fresh && seenUrg){ var nueva = ids.some(function(id){ return seenUrg.indexOf(id)===-1; }); if(nueva){ if(window.Alarma) Alarma.beep(2); try{ navigator.vibrate && navigator.vibrate([300,150,300]); }catch(e){} S.toast='🚨 Tienes una tarea urgente nueva'; clearTimeout(toastT); toastT=setTimeout(function(){ S.toast=''; S.keep=true; render(); }, 4000); } }
     seenUrg = ids;
+    if(fresh) setTimeout(revisarHoras, 400);
   }
   function forceLogout(msg){
     if(!msg) return toChooser();
@@ -2920,7 +3178,7 @@ function tzResumen(){
       S.busy=false;
       if(res.success){
         if(!S.code){ S.code=raw; S.user=res.nombre; S.perfil='Limpieza'; save(); loadHome(true); flushQueue(); }
-        S.space=res.espacio; S.offlineSpace=false; S.screen='espacio';
+        S.space=res.espacio; S.offlineSpace=false; S.screen='espacio'; if(res.fotos){ S.fotos=S.fotos||{}; S.fotos['E:'+res.espacio.id]=res.fotos; }
         var sv=savedMap(); if(sv[S.space.id]){ sv[S.space.id]={codigo:raw, espacio:S.space}; lsSet('aseo_saved', sv); }
         render();
       } else { S.err=res.error||'No se pudo abrir.'; render(); }
@@ -2978,7 +3236,30 @@ function tzResumen(){
   root.addEventListener('keydown', function(e){
     if(e.key==='Enter' && e.target.id==='uCode') act('login'); if(e.key==='Enter' && e.target.id==='gCode') act('gate');
   });
+  function achicar(f, max, q, cb){
+    var fr=new FileReader();
+    fr.onload=function(){ var img=new Image();
+      img.onload=function(){ var k=Math.min(1,max/Math.max(img.width,img.height)), c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',q)); };
+      img.onerror=function(){ say('No pude leer esa foto. Prueba con otra.'); };
+      img.src=fr.result; };
+    fr.readAsDataURL(f);
+  }
   root.addEventListener('change', function(e){
+    if(e.target.classList && e.target.classList.contains('rfile')){
+      var rf=e.target.files && e.target.files[0], ref=e.target.getAttribute('data-ref'); if(!rf || !ref) return;
+      achicar(rf, 1024, .66, function(url){
+        var d=new Date(), cid='f'+d.getTime().toString(36)+Math.floor(Math.random()*1296).toString(36);
+        S.fotosLocal=(S.fotosLocal||[]).concat([{id:cid, ref:ref, src:url, hora:('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}]);
+        queuePush({action:'aseoRespaldo', codigo:S.code, ref:ref, foto_base64:url.split(',')[1], cid:cid});
+        if(!queue().some(function(i){ return i.p.cid===cid && i.p.foto_base64; })) say('El celular está sin espacio: la foto no se pudo guardar.');
+        else say(S.online ? '📷 Foto de respaldo guardada' : '📷 Foto guardada. Se sube cuando vuelva internet.');
+        flushQueue();
+      });
+      e.target.value='';
+      return;
+    }
     if(e.target.id!=='pFile') return;
     var f=e.target.files && e.target.files[0]; if(!f) return;
     var fr=new FileReader();
@@ -3003,6 +3284,7 @@ function tzResumen(){
     if(root.classList.contains('hidden')) open({espacio:id}); else if(S.screen!=='espacio' || (S.space&&S.space.id!==id)) { stopScan(); openGate(id); }
   });
   setInterval(function(){ if(queue().length) flushQueue(); }, 25000);
+  setInterval(function(){ if(!document.hidden && !root.classList.contains('hidden')) revisarHoras(); }, 60000);
   setInterval(function(){ if(S.code && (!S.perfil||S.perfil==='Limpieza') && !document.hidden && !root.classList.contains('hidden') && (S.screen==='home'||S.screen==='pauta') && Date.now()-lastHome>55000) loadHome(true); }, 15000);
 
   /* ---------- API pública ---------- */
@@ -3561,6 +3843,58 @@ var Boot = {
   }
 };
 Boot.start();
+</script>
+<div id="pwaBar" class="pwa-bar hidden" role="region" aria-label="Instalar la app"></div>
+<div id="pwaUpd" class="pwa-upd hidden" role="status"><span>Hay una versión nueva de la app.</span><button type="button" id="pwaUpdBtn">Actualizar</button></div>
+<script>
+/* ===== App instalable (PWA): instalación y aviso de versión nueva ===== */
+(function(){
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var bar = document.getElementById('pwaBar'), upd = document.getElementById('pwaUpd');
+  var seguro = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  // 1) Service worker
+  if ('serviceWorker' in navigator && seguro) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+  // 2) Aviso de versión nueva: compara la versión publicada en GitHub con la que está corriendo
+  var avisada = false;
+  function revisarVersion(){
+    if (avisada || !navigator.onLine || window.APP_VERSION.indexOf('__') === 0) return;
+    fetch('index.html?v=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+      var m = /window\.APP_VERSION = '([^']+)'/.exec(t || '');
+      if (m && m[1] !== window.APP_VERSION) { avisada = true; upd.classList.remove('hidden'); }
+    }).catch(function(){});
+  }
+  document.getElementById('pwaUpdBtn').addEventListener('click', function(){
+    this.disabled = true; this.textContent = 'Actualizando…';
+    var go = function(){ location.reload(); };
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function(r){ if (r) r.update().then(go, go); else go(); }, go); else go();
+  });
+  setTimeout(revisarVersion, 20000);
+  setInterval(revisarVersion, 15 * 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) revisarVersion(); });
+  // 3) Instalar
+  if (standalone) return;
+  function noMolestar(){ try { var t = +localStorage.getItem('pwa_no') || 0; return Date.now() - t < 14 * 86400000; } catch (e) { return false; } }
+  function cerrar(){ bar.classList.add('hidden'); try { localStorage.setItem('pwa_no', String(Date.now())); } catch (e) {} }
+  function mostrar(html){
+    if (noMolestar()) return;
+    bar.innerHTML = '<img src="icon-192.png" alt="" width="40" height="40"><div class="pwa-t"><b>Instala la app en tu celular</b><span>' + html + '</span></div><button type="button" class="pwa-x" aria-label="Ahora no">✕</button>';
+    bar.querySelector('.pwa-x').addEventListener('click', cerrar);
+    bar.classList.remove('hidden');
+  }
+  var diferido = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); diferido = e;
+    mostrar('Queda con su ícono y abre más rápido.</span><button type="button" class="pwa-ok">Instalar</button><span hidden>');
+    var b = bar.querySelector('.pwa-ok');
+    if (b) b.addEventListener('click', function(){ diferido.prompt(); diferido.userChoice.then(function(){ diferido = null; bar.classList.add('hidden'); }); });
+  });
+  window.addEventListener('appinstalled', function(){ bar.classList.add('hidden'); });
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  if (ios) setTimeout(function(){ mostrar('En Safari toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.'); }, 1500);
+})();
+
 </script>
 </body>
 </html>
