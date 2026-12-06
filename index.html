@@ -21,7 +21,7 @@
    Pega aquí la URL de la implementación de Apps Script (termina en /exec).
    Es la misma para todos: personal, Supervisora y Administración. */
 window.API_URL = 'https://script.google.com/macros/s/AKfycbxTJFS1rUXHTtmjzwVp5o5XznCtrHcgkysqUtaGtCW56fa1ciab1KJNUXMho75c7yqzfA/exec';
-window.APP_VERSION = '20261206-130807';
+window.APP_VERSION = '20261206-133620';
 /* Opcional: dirección pública de esta página, para los QR (déjalo vacío para usar la dirección actual). */
 window.APP_URL = '';
 </script>
@@ -1214,6 +1214,113 @@ body,#aseoRoot{
 .pwa-upd button{min-height:44px; padding:0 16px; border:0; border-radius:10px; background:#04212A; color:#fff; font:800 .95rem 'Public Sans',sans-serif; cursor:pointer}
 .pwa-bar.hidden,.pwa-upd.hidden{display:none}
 
+/* =====================================================================
+   v2.0 · Nuevo diseño: gradient mesh + vidrio (glassmorphism) + botones neumórficos
+   Supervisora y Administración: estilo completo.
+   Personal de limpieza (#aseoRoot): versión sobria y táctil (sin desenfoque).
+   ===================================================================== */
+:root{--neu-bg:#15223A; --neu-hi:rgba(120,160,220,.09); --neu-lo:rgba(0,0,0,.55);
+  --glass:rgba(255,255,255,.065); --glass-b:rgba(255,255,255,.15); --glass-hi:inset 0 1px 0 rgba(255,255,255,.16)}
+html,body{background-color:#0A1426}
+body{
+  background-image:
+    radial-gradient(55% 40% at 8% 4%, rgba(31,200,227,.34), transparent 70%),
+    radial-gradient(50% 38% at 98% 18%, rgba(122,92,255,.28), transparent 70%),
+    radial-gradient(70% 45% at 30% 72%, rgba(30,80,200,.30), transparent 72%),
+    radial-gradient(55% 35% at 100% 100%, rgba(31,200,227,.20), transparent 70%),
+    linear-gradient(180deg, #0C1830, #070F1E) !important;
+  background-attachment:fixed !important;
+}
+/* --- vidrio --- */
+.ad-top{background:rgba(9,18,36,.62) !important; backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%); border-bottom:1px solid var(--glass-b) !important; box-shadow:0 8px 24px rgba(0,0,0,.25) !important; background-image:none !important}
+.kpi,.as-card,.tz-tw,.cu,.pz-g,.rl-card,.allok,.tz-aus{
+  background-color:var(--glass) !important; background-image:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 40%) !important;
+  border:1px solid var(--glass-b) !important; box-shadow:var(--glass-hi), 0 14px 34px rgba(3,8,20,.35) !important}
+.kpi,.tz-tw,.rl-card{backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%)}
+.as-card,.tz-tw{border-radius:22px !important}
+.kpi,.cu,.pz-g,.rl-card{border-radius:18px !important}
+.kpi.red{box-shadow:var(--glass-hi), inset 0 -3px 0 #EF7468, 0 14px 34px rgba(3,8,20,.35) !important}
+.kpi.warn{box-shadow:var(--glass-hi), inset 0 -3px 0 #E0A045, 0 14px 34px rgba(3,8,20,.35) !important}
+.kpi.ok{box-shadow:var(--glass-hi), inset 0 -3px 0 #4FC39A, 0 14px 34px rgba(3,8,20,.35) !important}
+#modalBg{background:rgba(4,8,18,.55) !important; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+.modal{background:rgba(16,28,50,.88) !important; backdrop-filter:blur(22px) saturate(140%); -webkit-backdrop-filter:blur(22px) saturate(140%); border:1px solid var(--glass-b); box-shadow:var(--glass-hi), 0 30px 70px rgba(0,0,0,.55)}
+/* --- botones neumórficos --- */
+.btn:not(.btn-primary),.kpi-btn,.cq-b,.cq-r,.pz-act,.ad-tabs button{
+  background:var(--neu-bg) !important; border:1px solid rgba(255,255,255,.05) !important;
+  box-shadow:-5px -5px 12px var(--neu-hi), 6px 6px 14px var(--neu-lo), inset 0 1px 0 rgba(255,255,255,.06) !important;
+  transition:box-shadow .12s, transform .08s}
+.btn:not(.btn-primary):active,.cq-b:active,.cq-r:active,.pz-act:active,.kpi-btn:active{
+  box-shadow:inset -3px -3px 8px var(--neu-hi), inset 4px 4px 10px var(--neu-lo) !important; transform:translateY(1px)}
+.ad-tabs{gap:8px !important; padding:6px 2px 10px}
+.ad-tabs button{border-radius:14px !important; color:#A9BBD3 !important}
+.ad-tabs button[aria-selected="true"]{color:#3FE0F2 !important; box-shadow:inset -3px -3px 8px var(--neu-hi), inset 4px 4px 10px var(--neu-lo) !important; background:#122036 !important}
+.ad-tabs button[aria-selected="true"]::after{display:none !important}
+.cq-b.on{box-shadow:inset -3px -3px 8px var(--neu-hi), inset 4px 4px 10px var(--neu-lo) !important}
+.btn-primary{border-radius:14px !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 8px 20px rgba(31,200,227,.28) !important}
+.as-bar,.tz-bar{background:#0E1A2D !important; box-shadow:inset 2px 2px 6px rgba(0,0,0,.6), inset -2px -2px 6px rgba(120,160,220,.05)}
+.as-input,select.as-input,textarea.as-input{background:#0F1B2E !important; border:1px solid rgba(255,255,255,.08) !important; box-shadow:inset 3px 3px 8px rgba(0,0,0,.5), inset -2px -2px 6px rgba(120,160,220,.05) !important; border-radius:12px !important}
+
+/* --- Personal: sobrio y táctil, sin desenfoque --- */
+#aseoRoot{background-color:#0A1426 !important;
+  background-image:radial-gradient(60% 30% at 15% 0%, rgba(31,200,227,.20), transparent 70%), radial-gradient(50% 30% at 100% 8%, rgba(122,92,255,.14), transparent 70%), linear-gradient(180deg, #0C1830, #070F1E 45%) !important}
+#aseoRoot .top{background:#08101E !important; border-bottom:1px solid rgba(255,255,255,.07)}
+#aseoRoot .task{background:#1A2943 !important; border:1px solid rgba(255,255,255,.05) !important; border-radius:16px !important; min-height:62px;
+  box-shadow:-4px -4px 10px rgba(120,160,220,.07), 5px 5px 12px rgba(0,0,0,.5) !important; transition:box-shadow .12s, transform .08s}
+#aseoRoot .task:active{transform:translateY(1px)}
+#aseoRoot .task .bx{width:34px; height:34px; border-radius:10px; border:2px solid #6F85A3}
+#aseoRoot .task.adone{background:#0F1B2E !important; box-shadow:inset 3px 3px 8px rgba(0,0,0,.55), inset -3px -3px 8px rgba(120,160,220,.05) !important}
+#aseoRoot .task.adone .bx{background:#4FC39A; border-color:#4FC39A; color:#06231A}
+#aseoRoot .task.adone .tx{color:#8FA3BD}
+#aseoRoot .task.special{box-shadow:-4px -4px 10px rgba(120,160,220,.07), 5px 5px 12px rgba(0,0,0,.5), inset 4px 0 0 var(--ochre) !important}
+#aseoRoot .pgroup.folded,#aseoRoot .rsp,#aseoRoot .hl,#aseoRoot .cub{border-radius:16px}
+#aseoRoot .abtn,#aseoRoot .nav button,#aseoRoot .bnav button{box-shadow:-4px -4px 10px rgba(120,160,220,.06), 5px 5px 12px rgba(0,0,0,.45)}
+@media print{ body{background:#fff !important} .ad-top,.modal{backdrop-filter:none !important} }
+@media (prefers-reduced-transparency:reduce){ .ad-top,.kpi,.tz-tw,.rl-card,.modal{backdrop-filter:none !important; -webkit-backdrop-filter:none !important} .modal{background:#14213A !important} }
+.cq-b.on.n1,.cq-b.on.n2{border:2px solid #EF7468 !important; color:#FF9A8F}
+.cq-b.on.n3{border:2px solid #E0A045 !important; color:#F7C66B}
+.cq-b.on.n4,.cq-b.on.n5{border:2px solid #4FC39A !important; color:#7FE0B8}
+
+/* =====================================================================
+   v2.1 · Letra más grande y app más liviana en el celular
+   ===================================================================== */
+html{font-size:18px}
+@media (min-width:900px){ html{font-size:17px} }
+body{font-size:1rem !important}
+:root{--text-dim:#B6C4D8; --soft:#B6C4D8}
+#aseoRoot{--soft:#B6C4D8}
+/* Ningún texto útil por debajo de ~15 px */
+small{font-size:.9em}
+.kpi span,.as-m,.as-sub,.pill,.r1,.r4,.tbl th,.ad-title small,.cu-cub,.cq-t small,.aus-n small,.tz-who,.tz-fth small,.bdg,.tt,
+.fs-lab,.fs-lab small,.fs-field label,.brand,.as-lb,.cq-b span,.tz-leg,.tz-al small{font-size:max(.84rem,15px) !important}
+#aseoRoot .top small,#aseoRoot .task .tx small,#aseoRoot .rep .tag,#aseoRoot .rep .folio,#aseoRoot .rep .st,#aseoRoot .from,
+#aseoRoot .ut-tag,#aseoRoot .ut-h,#aseoRoot .arow span.s,#aseoRoot .afield label,#aseoRoot .label small,#aseoRoot .stepname,
+#aseoRoot .tw small,#aseoRoot .sum em,#aseoRoot .newtag,#aseoRoot .soon,#aseoRoot .adm .by{font-size:max(.84rem,15px) !important}
+#aseoRoot .task .tx{font-size:1.12rem}
+#aseoRoot .nav button{font-size:.9rem}
+.kpi b{font-size:2rem}
+
+/* En el celular: sin desenfoques ni fondos fijos, que son lo que la ponía lenta */
+@media (max-width:900px), (pointer:coarse){
+  html,body{background-attachment:scroll !important}
+  body{background-image:radial-gradient(70% 30% at 10% 0%, rgba(31,200,227,.30), transparent 70%), radial-gradient(60% 30% at 100% 12%, rgba(122,92,255,.22), transparent 70%), linear-gradient(180deg,#0C1830,#070F1E 55%) !important}
+  #aseoRoot{background-image:linear-gradient(180deg,#0C1830,#070F1E 45%) !important}
+  .ad-top,.kpi,.tz-tw,.rl-card,.modal,#modalBg,.pwa-bar{backdrop-filter:none !important; -webkit-backdrop-filter:none !important}
+  .ad-top{background:rgba(8,16,32,.97) !important}
+  .modal{background:#122039 !important}
+  #modalBg{background:rgba(4,8,18,.78) !important}
+  .kpi,.as-card,.tz-tw,.cu,.pz-g,.rl-card,.allok,.tz-aus{background-color:rgba(255,255,255,.075) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 4px 12px rgba(3,8,20,.3) !important}
+  .btn:not(.btn-primary),.kpi-btn,.cq-b,.cq-r,.pz-act,.ad-tabs button{box-shadow:-3px -3px 7px var(--neu-hi), 3px 3px 8px var(--neu-lo) !important; transition:none}
+  #aseoRoot .task{box-shadow:-3px -3px 7px rgba(120,160,220,.06), 3px 3px 8px rgba(0,0,0,.45) !important; transition:none}
+  .kpi.red{box-shadow:inset 0 -3px 0 #EF7468 !important} .kpi.warn{box-shadow:inset 0 -3px 0 #E0A045 !important} .kpi.ok{box-shadow:inset 0 -3px 0 #4FC39A !important}
+}
+@media (max-width:700px){
+  .ad-com{display:none}
+  .ad-h{flex-direction:column !important; align-items:stretch !important; gap:10px}
+  .ad-h > div:first-child{width:100%}
+  .ad-h .tz-mode,.ad-h .btn-row{justify-content:flex-start}
+  .ad-tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent)}
+}
+
 </style>
 </head>
 <body>
@@ -1265,7 +1372,7 @@ body,#aseoRoot{
   <header class="ad-top">
     <div class="ad-top-in">
       <span class="ad-logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.5 11 11"/><path d="M7.2 11h8.3l2 9.5H5.2z"/><path d="M9.5 15v5.5M13.5 15v5.5"/></svg></span>
-      <div class="ad-title"><b>Limpieza · <span id="adRol">Administración</span></b><small>Jardines de Vicuña Mackenna · <span id="adUser"></span></small></div>
+      <div class="ad-title"><b>Limpieza · <span id="adRol">Administración</span></b><small><span class="ad-com">Jardines de Vicuña Mackenna · </span><span id="adUser"></span></small></div>
       <button class="ad-icon" id="adSound" onclick="AdminApp.sound()">Sonido</button>
       <button class="ad-icon" onclick="AdminApp.logout()">Salir</button>
       <nav class="ad-tabs" id="adTabs" role="tablist" aria-label="Secciones"></nav>
