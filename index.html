@@ -1578,7 +1578,7 @@ function pzExisting(){ var m={}; pzD().espacios.forEach(function(e){ m[pzKey(e.t
 function renderPautas(){
   var host=document.getElementById('mainList'); if(!host) return;
   var d=ASEO.data;
-  var h='<div class="ad-h"><div><h2>Pautas</h2><p>La rutina: qué se limpia en cada lugar, cada cuánto y quién lo hace. Para algo puntual de hoy, usa <a href="#" onclick="AdminApp.go(\'tareas\');return false">Tareas</a>.</p></div><button class="btn btn-ghost btn-sm" onclick="aseoLoad()">↻ Actualizar</button></div>';
+  var h='<div class="ad-h"><div><h2>Pautas</h2><p>La rutina: qué se limpia en cada lugar, cada cuánto y quién lo hace. Para algo puntual de hoy, usa <a href="#" onclick="AdminApp.go(\'tareas\');return false">Tareas</a>.</p></div><div class="tz-mode"><button class="btn btn-ghost btn-sm" onclick="tzResumen()">'+Icon('print')+' Resumen de la semana</button><button class="btn btn-ghost btn-sm" onclick="aseoLoad()">↻ Actualizar</button></div></div>';
   if(ASEO.err) h+='<div class="as-err">'+aEsc(ASEO.err)+'</div>';
   if(!d){ host.innerHTML=h+(ASEO.loading?'<p class="as-m">Cargando…</p>':''); return; }
   var E=d.espacios, P=d.plantillas||[], L=pzLimpieza();
@@ -1962,7 +1962,7 @@ function tzAlertasDe(torre, piso){ return ((TZ.data&&TZ.data.alertas)||[]).filte
 function renderTorres(){
   var host=document.getElementById('mainList'); if(!host) return;
   var h='<div class="ad-h"><div><h2>Torres</h2><p>Cómo va la pauta, piso por piso. Toca un piso para ver qué se hizo, qué falta y de quién es.</p></div>'+
-    '<div class="tz-mode"><span class="chip '+(TZ.modo==='hoy'?'selected':'')+'" role="button" tabindex="0" onclick="TZ.modo=\'hoy\';AdminApp.render()">Hoy</span><span class="chip '+(TZ.modo==='7d'?'selected':'')+'" role="button" tabindex="0" onclick="TZ.modo=\'7d\';AdminApp.render()">7 días</span><button class="btn btn-ghost btn-sm" onclick="tzLoad()">'+Icon('refresh')+' Actualizar</button></div></div>';
+    '<div class="tz-mode"><span class="chip '+(TZ.modo==='hoy'?'selected':'')+'" role="button" tabindex="0" onclick="TZ.modo=\'hoy\';AdminApp.render()">Hoy</span><span class="chip '+(TZ.modo==='7d'?'selected':'')+'" role="button" tabindex="0" onclick="TZ.modo=\'7d\';AdminApp.render()">7 días</span><button class="btn btn-ghost btn-sm" onclick="tzLoad()">'+Icon('refresh')+' Actualizar</button><button class="btn btn-primary btn-sm" onclick="tzResumen()">'+Icon('print')+' Imprimir resumen de la semana</button></div></div>';
   if(TZ.err) h+='<div class="as-err">'+hEsc(TZ.err)+'</div>';
   var D=TZ.data;
   if(!D){ host.innerHTML=h+(TZ.loading?'<p class="as-m">Cargando…</p>':''); return; }
@@ -2004,7 +2004,7 @@ function renderTorres(){
   h+='<div class="as-card"><h3>Para gestionar <span class="as-m">· lo que se repite</span></h3>';
   if(!D.alertas.length) h+='<p class="as-m">Nada se está repitiendo. Bien.</p>';
   D.alertas.forEach(function(a,i){
-    var tag=a.torre==='Z'?'<span class="tt tZ">C</span>':(a.torre?'<span class="tt t'+a.torre+'">'+a.torre+'</span>':'');
+    var tag=a.torre==='Z'?'<span class="tt tZ">AC</span>':(a.torre?'<span class="tt t'+a.torre+'">'+a.torre+'</span>':'');
     h+='<button class="tz-al" onclick="tzAlerta('+i+')">'+tag+'<span class="tz-alt"><b>'+hEsc(a.titulo)+'</b><span>'+hEsc(a.detalle)+'</span></span><span class="pill '+({rojo:'red',amarillo:'warn',azul:'st-rec',info:''}[a.nivel]||'')+'">'+hEsc(a.accion)+'</span></button>';
   });
   h+='</div>';
@@ -2053,6 +2053,76 @@ function tzEditar(id){
   closeModal();
   var abrir=function(){ aseoEditEspacio(id); };
   if(ASEO.data) abrir(); else { showToast('Cargando…'); aseoReq({action:'aseoAdminList'}).then(function(res){ if(res.success){ ASEO.data=res; abrir(); } }).catch(function(){}); }
+}
+
+/* ---------- resumen semanal imprimible (una hoja A4 horizontal) ---------- */
+function tzRangos(nums){
+  nums=nums.slice().sort(function(a,b){return a-b;}); var out=[], i=0;
+  while(i<nums.length){ var a=nums[i], b=a; while(i+1<nums.length && (nums[i+1]===b+1 || (b===-1 && nums[i+1]===1))){ b=nums[++i]; } out.push(a===b?tzPisoCorto(a):tzPisoCorto(a)+'–'+tzPisoCorto(b)); i++; }
+  return out.join(', ');
+}
+function tzResumen(){
+  var w=window.open('','_blank');
+  if(!w){ showToast('Permite las ventanas emergentes para imprimir'); return; }
+  w.document.write('<p style="font-family:Arial;padding:20px">Armando el resumen de la semana…</p>');
+  aseoReq({action:'torresEstado', semana:true}).then(function(D){
+    if(!D.success){ w.close(); showToast(D.error||'No se pudo'); return; }
+    var hoy=D.hoy, F=D.fechas, E=D.espacios.filter(function(e){return e.activo && e.tareas.length;});
+    var sem=D.semaforo||{verde:85,amarillo:60};
+    var col=function(p){ return p===null?'#9aa5b1':p>=sem.verde?'#2F8A63':p>=sem.amarillo?'#C98A12':'#C2453B'; };
+    var hasta=function(L){ return L.reduce(function(a,e){ e.dias.forEach(function(d){ if(d.f<=hoy){ a.e+=d.e; a.h+=d.h; } }); return a; }, {e:0,h:0}); };
+    var pct=function(x){ return x.e?Math.round(x.h*100/x.e):null; };
+    // agrupar espacios iguales (mismo lugar, tareas, días y personas) para que quepa en una hoja
+    var G={}, ord=[];
+    E.forEach(function(e){
+      var tt=e.tareas.map(function(x){return x.t;});
+      var k=e.torre+'|'+(e.torre==='Z'?e.nombre:e.zona)+'|'+tt.join('¦')+'|'+e.frecuencia+'|'+e.asignados.join(',');
+      if(!G[k]){ G[k]={torre:e.torre, lugar:e.torre==='Z'?e.nombre:(e.zona||'Espacio'), tareas:tt, plantilla:e.plantilla, frec:e.frecuencia, quien:e.asignados, pisos:[], sinPiso:false, L:[]}; ord.push(k); }
+      var n=parseInt(e.piso,10); if(isNaN(n)) G[k].sinPiso=true; else G[k].pisos.push(n); G[k].L.push(e);
+    });
+    var T=[['A','Torre A','#B4443A'],['B','Torre B','#1F7A5C'],['C','Torre C','#B07A12'],['D','Torre D','#5046A8'],['Z','Áreas comunes','#4A5A6A']];
+    var DL=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+    var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+    var filas=0, body='';
+    T.forEach(function(t){
+      var rows=ord.map(function(k){return G[k];}).filter(function(g){return g.torre===t[0];});
+      if(!rows.length) return;
+      var tp=pct(hasta(E.filter(function(e){return e.torre===t[0];})));
+      body+='<tr class="grp"><td colspan="5"><span class="tg" style="background:'+t[2]+'">'+(t[0]==='Z'?'AC':t[0])+'</span>'+t[1]+'</td><td class="pc" style="color:'+col(tp)+'">'+(tp===null?'—':tp+'%')+'</td></tr>';
+      rows.sort(function(a,b){ return (a.sinPiso?-1:0)-(b.sinPiso?-1:0) || (Math.min.apply(null,a.pisos.concat([99]))-Math.min.apply(null,b.pisos.concat([99]))); });
+      rows.forEach(function(g){
+        filas++;
+        var donde = t[0]==='Z' ? '' : (g.sinPiso&&!g.pisos.length ? 'Toda la torre' : (g.pisos.length===1?'Piso ':'Pisos ')+tzRangos(g.pisos));
+        var tx=g.tareas.join(' · '); if(tx.length>120) tx=tx.slice(0,117)+'…';
+        var dias=F.map(function(f,i){ var e=0,h=0; g.L.forEach(function(x){ e+=x.dias[i].e; h+=x.dias[i].h; }); if(!e) return '<span class="d no">'+DL[i][0]+'</span>'; if(f>hoy) return '<span class="d fu">'+DL[i][0]+'</span>'; var q=Math.round(h*100/e); return '<span class="d" style="background:'+col(q)+'">'+DL[i][0]+'</span>'; }).join('');
+        var gp=pct(hasta(g.L));
+        body+='<tr><td class="lu"><b>'+esc(g.lugar)+'</b>'+(donde?'<br><span>'+esc(donde)+'</span>':'')+'</td><td class="tx">'+esc(tx)+'</td><td class="ds">'+dias+'</td><td>'+esc(aseoFrecLbl(g.frec))+'</td><td class="qu">'+esc(g.quien.map(function(n){return n.split(' ')[0];}).join(', ')||'Sin asignar')+'</td><td class="pc" style="color:'+col(gp)+'">'+(gp===null?'—':gp+'%')+'</td></tr>';
+      });
+    });
+    var tot=hasta(E), tp=pct(tot);
+    var d0=new Date(F[0]+'T12:00:00'), d6=new Date(F[6]+'T12:00:00');
+    var mes=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    var rango='del '+d0.getDate()+(d0.getMonth()!==d6.getMonth()?' de '+mes[d0.getMonth()]:'')+' al '+d6.getDate()+' de '+mes[d6.getMonth()]+' de '+d6.getFullYear();
+    var dh=new Date(hoy+'T12:00:00'), hoyTxt=DL[(dh.getDay()+6)%7].toLowerCase()+' '+dh.getDate();
+    var porT=T.map(function(t){ var q=pct(hasta(E.filter(function(e){return e.torre===t[0];}))); return q===null?'':'<span class="mt"><span class="tg" style="background:'+t[2]+'">'+(t[0]==='Z'?'AC':t[0])+'</span><b style="color:'+col(q)+'">'+q+'%</b></span>'; }).join('');
+    var fs = filas>34 ? 7.2 : filas>26 ? 8 : 9;
+    var html='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Pauta de limpieza · semana '+esc(rango)+'</title><style>'+
+      '@page{size:A4 landscape;margin:9mm 10mm} *{box-sizing:border-box} body{margin:0;font-family:"Public Sans",Arial,Helvetica,sans-serif;color:#16293A;font-size:'+fs+'pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+      'header{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid #14324A;padding-bottom:5px;margin-bottom:6px} h1{margin:0;font-size:15pt;letter-spacing:-.01em} header p{margin:2px 0 0;color:#5A6B7C} .meta{text-align:right;color:#5A6B7C;font-size:8pt}'+
+      'table{width:100%;border-collapse:collapse} th{text-align:left;font-size:7.5pt;color:#5A6B7C;font-weight:600;border-bottom:1px solid #C3CFDA;padding:2px 5px} td{padding:2.5px 5px;border-bottom:1px solid #E3E9EE;vertical-align:top}'+
+      'tr.grp td{background:#EEF3F6;font-weight:700;padding:3px 5px;border-bottom:1px solid #C3CFDA} .tg{display:inline-block;min-width:15px;padding:0 3px;margin-right:6px;border-radius:3px;color:#fff;text-align:center;font-weight:800}'+
+      '.lu{width:15%} .lu span{color:#5A6B7C} .tx{width:42%} .ds{width:14%;white-space:nowrap} .qu{width:12%} .pc{width:6%;text-align:right;font-weight:800}'+
+      '.d{display:inline-block;width:1.45em;height:1.45em;line-height:1.45em;text-align:center;border-radius:3px;margin-right:1.5px;color:#fff;font-size:.85em;font-weight:700} .d.no{background:#fff;color:#C3CFDA;border:1px solid #E3E9EE} .d.fu{background:#fff;color:#14324A;border:1.5px solid #14324A}'+
+      'footer{margin-top:7px;border-top:2px solid #14324A;padding-top:6px;display:flex;align-items:center;gap:16px} .big{font-size:24pt;font-weight:800;letter-spacing:-.02em;line-height:1} .bar{flex:1;height:10px;border-radius:5px;background:#E3E9EE;overflow:hidden} .bar i{display:block;height:100%}'+
+      '.mt{margin-right:10px;white-space:nowrap} .ley{font-size:7.5pt;color:#5A6B7C;margin-top:4px}'+
+      '</style></head><body><header><div><h1>Pauta de limpieza · semana '+esc(rango)+'</h1><p>Jardines de Vicuña Mackenna · lo que se limpia, qué días y quién lo hace</p></div><div class="meta">Impreso el '+esc(hoyTxt)+'<br>por '+esc((CURRENT_USER&&CURRENT_USER.nombre)||'')+'</div></header>'+
+      '<table><thead><tr><th>Lugar</th><th>Qué se hace</th><th>Días</th><th>Frecuencia</th><th>Responsable</th><th style="text-align:right">Avance</th></tr></thead><tbody>'+body+'</tbody></table>'+
+      '<footer><div><div style="font-size:8pt;color:#5A6B7C">Avance de la semana (lunes a '+esc(hoyTxt)+')</div><div class="big" style="color:'+col(tp)+'">'+(tp===null?'—':tp+'%')+'</div><div style="font-size:8pt;color:#5A6B7C">'+tot.h+' de '+tot.e+' tareas marcadas</div></div>'+
+      '<div style="flex:1"><div class="bar"><i style="width:'+(tp||0)+'%;background:'+col(tp)+'"></i></div><div style="margin-top:5px">'+porT+'</div>'+
+      '<div class="ley">Días: color = cumplimiento de ese día (verde '+sem.verde+'% o más, amarillo '+sem.amarillo+'–'+(sem.verde-1)+'%, rojo menos de '+sem.amarillo+'%) · recuadro = día que viene · gris = no toca. El avance cuenta solo hasta hoy.</div></div></footer>'+
+      '<script>window.onload=function(){setTimeout(function(){window.print();},500);};<\/script></body></html>';
+    w.document.open(); w.document.write(html); w.document.close();
+  }).catch(function(){ w.close(); showToast('Sin conexión: no se pudo armar el resumen'); });
 }
 
 </script>
