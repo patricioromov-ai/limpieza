@@ -3,7 +3,7 @@
      Si no hay señal, se abre la última versión guardada.
    - Íconos y fuentes se guardan en el celular para abrir rápido.
    - Las llamadas a Apps Script y las fotos de Drive NO pasan por aquí (van directo). */
-const VERSION = '20261206-130807';
+const VERSION = '20261206-193828';
 const CACHE = 'limpieza-' + VERSION;
 const CORE = ['./', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
