@@ -35,7 +35,7 @@
    Pega aquí la URL de la implementación de Apps Script (termina en /exec).
    Es la misma para todos: personal, Supervisora y Administración. */
 window.API_URL = 'https://script.google.com/macros/s/AKfycbxTJFS1rUXHTtmjzwVp5o5XznCtrHcgkysqUtaGtCW56fa1ciab1KJNUXMho75c7yqzfA/exec';
-window.APP_VERSION = '20261206-135202';
+window.APP_VERSION = '20261206-141759';
 /* Opcional: dirección pública de esta página, para los QR (déjalo vacío para usar la dirección actual). */
 window.APP_URL = '';
 </script>
@@ -1335,6 +1335,58 @@ small{font-size:.9em}
   .ad-tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent)}
 }
 
+/* ===== v2.2 · Insumos ===== */
+#aseoRoot .ins-q{margin-top:12px}
+#aseoRoot .ins-q .go{margin-left:auto; font-size:1.4rem; color:var(--soft)}
+#aseoRoot .ins-lb{display:block; font-weight:700; margin:16px 0 8px}
+#aseoRoot .ins-lb span{font-weight:500; color:var(--soft)}
+#aseoRoot .ins-tw{display:flex; flex-wrap:wrap; gap:8px}
+#aseoRoot .ins-tw button{min-height:48px; padding:0 14px; border-radius:14px; border:1px solid rgba(255,255,255,.08); background:#1A2943; color:inherit; font:700 1rem inherit; box-shadow:-3px -3px 7px rgba(120,160,220,.06), 3px 3px 8px rgba(0,0,0,.45)}
+#aseoRoot .ins-tw button.on{background:#0F1B2E; color:#3FE0F2; box-shadow:inset 3px 3px 8px rgba(0,0,0,.55)}
+#aseoRoot .ins-l{display:flex; flex-direction:column; gap:8px; margin-top:16px}
+#aseoRoot .ins-r{display:flex; align-items:center; gap:10px; padding:10px 10px 10px 14px; min-height:64px; border-radius:16px; background:#1A2943; border:1px solid rgba(255,255,255,.05)}
+#aseoRoot .ins-r.on{background:rgba(31,200,227,.10); border-color:rgba(31,200,227,.45)}
+#aseoRoot .ins-n{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+#aseoRoot .ins-n b{font-size:1.08rem}
+#aseoRoot .ins-n span{color:var(--soft); font-size:.95rem}
+#aseoRoot .ins-r.on .ins-n span{color:#7FE6F5; font-weight:700}
+#aseoRoot .ins-st{display:flex; align-items:center; gap:6px}
+#aseoRoot .ins-st button{width:50px; height:50px; border-radius:14px; border:0; background:#0F1B2E; color:#EAF1FA; font:800 1.5rem/1 inherit; box-shadow:-3px -3px 7px rgba(120,160,220,.06), 3px 3px 8px rgba(0,0,0,.45)}
+#aseoRoot .ins-st button:disabled{opacity:.35}
+#aseoRoot .ins-st span{min-width:30px; text-align:center; font-weight:800; font-size:1.25rem}
+#aseoRoot .ins-in{width:100%; box-sizing:border-box; min-height:52px; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.1); background:#0F1B2E; color:inherit; font:1rem inherit}
+#aseoRoot .ins-h{margin:24px 0 10px; font-size:1.15rem}
+#aseoRoot .ins-m{display:flex; align-items:center; gap:10px; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.07)}
+#aseoRoot .ins-m small{display:block; color:var(--soft)}
+#aseoRoot .ins-m .st{flex:none; font-size:.85rem; font-weight:700; padding:4px 10px; border-radius:99px; color:var(--sc); border:1px solid var(--sc)}
+.ins-tab{display:flex; flex-direction:column; gap:6px; margin-top:10px}
+.ins-row{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); cursor:pointer}
+.ins-row.on{border-color:rgba(31,200,227,.45); background:rgba(31,200,227,.06)}
+.ins-row input{width:22px; height:22px; accent-color:#1FC8E3; flex:none}
+.ins-nm{flex:1; min-width:0}
+.ins-nm small{display:block; color:var(--text-dim)}
+.ins-tot{font-weight:800; white-space:nowrap}
+.ins-ex{margin-top:12px}
+.ins-ex summary{cursor:pointer; font-weight:700; padding:8px 0}
+.ins-exf{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.ins-exf select{flex:1; min-width:180px}
+.ins-exl{margin:8px 0 0; padding-left:18px}
+.ins-ped{padding:12px 0; border-bottom:1px solid var(--line)}
+.ins-ped:last-child{border-bottom:0}
+.ins-pt{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.ins-pt small{color:var(--text-dim)}
+.ins-pi{margin:6px 0 8px}
+.ins-pe{max-width:160px; min-height:40px}
+.ins-ct td,.ins-ct th{text-align:center} .ins-ct td:first-child,.ins-ct th:first-child{text-align:left}
+.ins-cath{display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; background:none !important; border:0 !important; box-shadow:none !important; color:inherit; font:inherit; padding:0; cursor:pointer; text-align:left}
+.ins-cat{display:flex; flex-direction:column; gap:8px; margin-top:12px}
+.ins-cr{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.ins-cr .as-input:first-of-type{flex:1; min-width:150px}
+.ins-ac{display:flex; align-items:center; gap:6px; white-space:nowrap}
+.ins-pt2 td small{display:block; color:var(--text-dim)}
+.ins-share{display:flex; flex-wrap:wrap; gap:8px}
+.ins-share .btn{margin-top:0; text-decoration:none}
+
 </style>
 </head>
 <body>
@@ -2498,6 +2550,145 @@ function cqGuardar(){
 }
 function cqEvaluarDesdeTorres(id){ CQ.data=null; cqEvaluar(id); }
 
+/* ===================== Insumos (Supervisora y Administración) ===================== */
+var INS = { d: null, loading: false, err: '', sel: {}, extras: [], nota: '', catOpen: false, cat: null };
+function insLoad(silencioso){
+  if(!silencioso){ INS.loading = true; renderInsumos(); }
+  aseoReq({action:'insumosGestion'}).then(function(res){
+    INS.loading = false;
+    if(!res.success){ INS.err = res.error || 'No se pudo cargar'; renderInsumos(); return; }
+    var nuevo = {}; res.consolidado.forEach(function(c){ nuevo[c.insumoId] = INS.sel[c.insumoId] !== false; });
+    INS.sel = nuevo; INS.d = res; INS.err = ''; renderInsumos();
+  }).catch(function(){ INS.loading = false; INS.err = 'No se pudo conectar. Revisa tu internet.'; renderInsumos(); });
+}
+function insU(n, u){ return n + ' ' + u + (n !== 1 && !/s$/.test(u) ? 's' : ''); }
+function insFecha(iso){ var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('es-CL', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'}); }
+function renderInsumos(){
+  var host = document.getElementById('mainList'); if(!host) return;
+  var D = INS.d, h = '<div class="ad-h"><div><h2>Insumos</h2><p>Lo que pide el personal se va sumando aquí solo. Cuando quieras, arma el pedido y envíalo a Administración por WhatsApp, correo o impreso.</p></div>'+
+    '<div class="tz-mode"><button class="btn btn-ghost btn-sm" onclick="insLoad()">'+Icon('refresh')+' Actualizar</button></div></div>';
+  if(INS.err) h += '<div class="as-err">'+hEsc(INS.err)+'</div>';
+  if(!D){ host.innerHTML = h + '<p class="as-m">'+(INS.loading?'Cargando…':'')+'</p>'; return; }
+  // 1) Resumen por pedir
+  var selIds = insSelIds();
+  h += '<div class="as-card"><h3 style="margin:0 0 4px">Por pedir <span class="as-m">· '+D.pendientes.length+' solicitud'+(D.pendientes.length===1?'':'es')+'</span></h3>';
+  if(!D.consolidado.length) h += '<p class="as-m" style="margin:6px 0 0">No hay solicitudes pendientes. Cuando el personal pida algo, aparece aquí sumado por insumo.</p>';
+  else {
+    h += '<div class="ins-tab">'+D.consolidado.map(function(c){
+      var on = INS.sel[c.insumoId] !== false;
+      return '<label class="ins-row'+(on?' on':'')+'"><input type="checkbox" '+(on?'checked':'')+' onchange="INS.sel[\''+c.insumoId+'\']=this.checked;renderInsumos()"><span class="ins-nm"><b>'+hEsc(c.insumo)+'</b><small>'+hEsc(c.quienes.join(' · '))+'</small></span><span class="ins-tot">'+hEsc(insU(c.total, c.unidad))+'</span></label>';
+    }).join('')+'</div>';
+  }
+  // extras
+  h += '<details class="ins-ex"'+(INS.extras.length?' open':'')+'><summary>Agregar algo más al pedido (para bodega)</summary><div class="ins-exf"><label class="sr-only" for="insExI">Insumo</label><select id="insExI" class="as-input">'+D.catalogo.filter(function(c){return c.activo;}).map(function(c){ return '<option value="'+hEsc(c.id)+'">'+hEsc(c.nombre)+' ('+hEsc(c.unidad)+')</option>'; }).join('')+'</select><label class="sr-only" for="insExC">Cantidad</label><input id="insExC" class="as-input" type="number" min="1" max="999" value="1" style="max-width:90px"><button class="btn btn-ghost btn-sm" onclick="insExtra()">Agregar</button></div>'+
+    (INS.extras.length?'<ul class="ins-exl">'+INS.extras.map(function(x,i){ return '<li>'+hEsc(insU(x.cantidad, x.unidad))+' de '+hEsc(x.nombre)+' <button class="linkbtn" onclick="INS.extras.splice('+i+',1);renderInsumos()">Quitar</button></li>'; }).join('')+'</ul>':'')+'</details>';
+  h += '<label class="as-lb" for="insNotaP">Nota para Administración <span class="as-m">(opcional)</span></label><textarea id="insNotaP" class="as-input" rows="2" maxlength="300" oninput="INS.nota=this.value" placeholder="Ej: urgente el cloro, queda para 2 días">'+hEsc(INS.nota)+'</textarea>';
+  var puede = selIds.length || INS.extras.length;
+  h += '<div class="btn-row wrap" style="margin-top:12px"><button class="btn btn-primary" '+(puede?'':'disabled')+' onclick="insPedido()">'+Icon('file')+' Armar pedido para Administración</button>'+
+    (selIds.length?'<button class="btn btn-ghost" onclick="insCerrar(\'Entregado\')">'+Icon('check')+' Lo entregué de bodega</button><button class="btn btn-ghost" onclick="insCerrar(\'Rechazado\')">No se entrega</button>':'')+'</div></div>';
+  // 2) pedidos
+  h += '<div class="as-card"><h3 style="margin:0 0 8px">Pedidos enviados a Administración</h3>';
+  if(!D.pedidos.length) h += '<p class="as-m" style="margin:0">Todavía no hay pedidos.</p>';
+  h += D.pedidos.map(function(p){
+    var est = {Enviado:'warn', Aprobado:'', Comprado:'', Entregado:'ok'}[p.estado] || '';
+    return '<div class="ins-ped"><div class="ins-pt"><b>'+hEsc(p.id)+'</b><span class="pill '+est+'">'+hEsc(p.estado)+'</span><small>'+hEsc(insFecha(p.at))+' · '+hEsc(p.por)+'</small></div>'+
+      '<div class="ins-pi">'+hEsc(p.items.map(function(i){ return insU(i.total, i.unidad)+' '+i.insumo; }).join(' · '))+'</div>'+
+      '<div class="btn-row wrap"><button class="btn btn-ghost btn-sm" onclick="insVer(\''+p.id+'\')">'+Icon('file')+' Ver y enviar</button>'+
+      (p.estado!=='Entregado'?'<label class="sr-only" for="pe_'+p.id+'">Estado de '+p.id+'</label><select id="pe_'+p.id+'" class="as-input ins-pe" onchange="insEstado(\''+p.id+'\',this.value)">'+['Enviado','Aprobado','Comprado','Entregado'].map(function(e){ return '<option'+(e===p.estado?' selected':'')+'>'+e+'</option>'; }).join('')+'</select>':'')+'</div></div>';
+  }).join('') + '</div>';
+  // 3) consumo
+  var meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  h += '<div class="as-card"><h3 style="margin:0 0 8px">Consumo de '+meses[(+D.mes.slice(5,7))-1]+' por torre</h3>';
+  if(!D.consumoMes.length) h += '<p class="as-m" style="margin:0">Sin pedidos este mes.</p>';
+  else h += '<div style="overflow-x:auto"><table class="tbl ins-ct"><thead><tr><th>Insumo</th><th>A</th><th>B</th><th>C</th><th>D</th><th>AC</th><th>Total</th></tr></thead><tbody>'+D.consumoMes.map(function(r){ return '<tr><td>'+hEsc(r.insumo)+'</td>'+['A','B','C','D'].map(function(t){ return '<td>'+(r[t]||'')+'</td>'; }).join('')+'<td>'+((r.Z||0)+(r['—']||0)||'')+'</td><td><b>'+r.total+'</b> <small>'+hEsc(r.unidad)+'</small></td></tr>'; }).join('')+'</tbody></table></div>';
+  h += '</div>';
+  // 4) catálogo
+  h += '<div class="as-card"><button class="ins-cath" onclick="INS.catOpen=!INS.catOpen;if(INS.catOpen)INS.cat=INS.d.catalogo.map(function(c){return {id:c.id,nombre:c.nombre,unidad:c.unidad,activo:c.activo};});renderInsumos()" aria-expanded="'+INS.catOpen+'"><b>Lista de insumos que se pueden pedir</b><span class="as-m">'+D.catalogo.filter(function(c){return c.activo;}).length+' activos · '+(INS.catOpen?'cerrar':'editar')+'</span></button>';
+  if(INS.catOpen && INS.cat){
+    h += '<div class="ins-cat">'+INS.cat.map(function(c,i){ return '<div class="ins-cr"><label class="sr-only" for="cn'+i+'">Nombre</label><input id="cn'+i+'" class="as-input" value="'+hEsc(c.nombre)+'" oninput="INS.cat['+i+'].nombre=this.value"><label class="sr-only" for="cu'+i+'">Unidad</label><input id="cu'+i+'" class="as-input" value="'+hEsc(c.unidad)+'" oninput="INS.cat['+i+'].unidad=this.value" style="max-width:110px"><label class="ins-ac"><input type="checkbox" '+(c.activo?'checked':'')+' onchange="INS.cat['+i+'].activo=this.checked"> Activo</label></div>'; }).join('')+'</div>'+
+      '<div class="btn-row wrap" style="margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="INS.cat.push({id:\'\',nombre:\'\',unidad:\'unidad\',activo:true});renderInsumos()">'+Icon('plus')+' Agregar insumo</button><button class="btn btn-primary btn-sm" onclick="insCatGuardar()">Guardar lista</button></div>';
+  }
+  h += '</div>';
+  host.innerHTML = h;
+}
+function insSelIds(){
+  if(!INS.d) return [];
+  return INS.d.pendientes.filter(function(s){ return INS.sel[s.insumoId] !== false; }).map(function(s){ return s.id; });
+}
+function insExtra(){
+  var i = document.getElementById('insExI'), c = document.getElementById('insExC'), n = Math.round(+c.value || 0);
+  if(!i || n < 1) return;
+  var cat = INS.d.catalogo.filter(function(x){ return x.id === i.value; })[0];
+  INS.extras.push({insumo_id:cat.id, nombre:cat.nombre, unidad:cat.unidad, cantidad:n}); renderInsumos();
+}
+function insCerrar(estado){
+  var ids = insSelIds(); if(!ids.length) return;
+  var motivo = '';
+  if(estado === 'Rechazado'){ motivo = window.prompt('¿Por qué no se entrega? (lo verá la persona)'); if(!motivo) return; }
+  aseoReq({action:'insumoCerrar', ids:ids, estado:estado, motivo:motivo}).then(function(res){
+    showToast(res.success ? (res.n+' solicitud'+(res.n===1?'':'es')+' '+(estado==='Entregado'?'entregada':'cerrada')+(res.n===1?'':'s')) : (res.error||'No se pudo'));
+    insLoad(true);
+  }).catch(function(){ showToast('No se pudo conectar'); });
+}
+function insPedido(){
+  var ids = insSelIds();
+  aseoReq({action:'insumoPedidoCrear', ids:ids, extras:INS.extras.map(function(x){ return {insumo_id:x.insumo_id, cantidad:x.cantidad}; }), nota:INS.nota}).then(function(res){
+    if(!res.success){ showToast(res.error||'No se pudo armar el pedido'); return; }
+    INS.extras = []; INS.nota = '';
+    INS.d.pedidos.unshift(res.pedido); insVer(res.pedido.id, res.pedido); insLoad(true);
+  }).catch(function(){ showToast('No se pudo conectar'); });
+}
+function insEstado(id, est){
+  aseoReq({action:'insumoPedidoEstado', id:id, estado:est}).then(function(res){ showToast(res.success ? id+': '+est : (res.error||'No se pudo')); insLoad(true); }).catch(function(){ showToast('No se pudo conectar'); });
+}
+function insCatGuardar(){
+  aseoReq({action:'insumoCatalogoSave', items:INS.cat}).then(function(res){
+    if(!res.success){ showToast(res.error||'No se pudo guardar'); return; }
+    showToast('Lista de insumos guardada'); INS.catOpen = false; insLoad(true);
+  }).catch(function(){ showToast('No se pudo conectar'); });
+}
+function insTexto(p){
+  var t = 'Pedido de insumos ' + p.id + ' · Limpieza Jardines de Vicuña Mackenna\n' + insFecha(p.at) + ' · Solicita: ' + p.por + '\n\n';
+  t += p.items.map(function(i){ return '• ' + i.insumo + ': ' + insU(i.total, i.unidad); }).join('\n');
+  if(p.nota) t += '\n\nNota: ' + p.nota;
+  t += '\n\nDetalle por persona:\n' + p.items.map(function(i){ return '- ' + i.insumo + ': ' + i.quienes.join(', '); }).join('\n');
+  return t;
+}
+function insVer(id, ped){
+  var p = ped || (INS.d && INS.d.pedidos.filter(function(x){ return x.id === id; })[0]); if(!p) return;
+  var c = (INS.d && INS.d.contacto) || {}, txt = insTexto(p);
+  var wa = 'https://wa.me/' + (c.whatsapp || '') + '?text=' + encodeURIComponent(txt);
+  var ml = 'mailto:' + encodeURIComponent(c.correo || '') + '?subject=' + encodeURIComponent('Pedido de insumos ' + p.id + ' · Limpieza') + '&body=' + encodeURIComponent(txt);
+  var h = '<div class="dt-top"><span class="pill">'+hEsc(p.estado)+'</span><button class="x" onclick="closeModal()" aria-label="Cerrar">✕</button></div><h2>Pedido '+hEsc(p.id)+'</h2><p class="as-m" style="margin-top:0">'+hEsc(insFecha(p.at))+' · '+hEsc(p.por)+'</p>'+
+    '<table class="tbl ins-pt2"><thead><tr><th>Insumo</th><th>Cantidad</th></tr></thead><tbody>'+p.items.map(function(i){ return '<tr><td>'+hEsc(i.insumo)+'<small>'+hEsc(i.quienes.join(' · '))+'</small></td><td><b>'+hEsc(insU(i.total, i.unidad))+'</b></td></tr>'; }).join('')+'</tbody></table>'+
+    (p.nota?'<p><b>Nota:</b> '+hEsc(p.nota)+'</p>':'')+
+    '<p class="as-lb" style="margin-top:14px">Enviar a Administración</p><div class="ins-share">'+
+    '<a class="btn btn-primary" href="'+hEsc(wa)+'" target="_blank" rel="noopener">'+Icon('phone')+' WhatsApp</a>'+
+    '<a class="btn btn-ghost" href="'+hEsc(ml)+'">'+Icon('file')+' Correo</a>'+
+    '<button class="btn btn-ghost" onclick="insImprimir(\''+hEsc(p.id)+'\')">'+Icon('print')+' Imprimir o PDF</button>'+
+    '<button class="btn btn-ghost" onclick="insCopiar(\''+hEsc(p.id)+'\')">Copiar texto</button></div>'+
+    (!c.whatsapp?'<p class="as-m">Tip: si Administración deja su número en Config (Insumos_WhatsApp), el pedido se abre directo en su chat.</p>':'');
+  INS.ultimo = p; showModal(h);
+}
+function insCopiar(id){
+  var p = INS.ultimo && INS.ultimo.id === id ? INS.ultimo : null; if(!p) return;
+  var t = insTexto(p);
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ showToast('Texto copiado'); }, function(){ window.prompt('Copia el texto:', t); });
+}
+function insImprimir(id){
+  var p = INS.ultimo && INS.ultimo.id === id ? INS.ultimo : null; if(!p) return;
+  var w = window.open('', '_blank'); if(!w){ showToast('Permite las ventanas emergentes para imprimir'); return; }
+  var rows = p.items.map(function(i){ return '<tr><td>'+hEsc(i.insumo)+'<div class="q">'+hEsc(i.quienes.join(' · '))+'</div></td><td class="n">'+hEsc(insU(i.total, i.unidad))+'</td><td class="ok"></td></tr>'; }).join('');
+  w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Pedido '+hEsc(p.id)+'</title><style>'+
+    '@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#111;font-size:13pt}h1{font-size:20pt;margin:0}p{margin:4px 0 14px;color:#444}'+
+    'table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border-bottom:1px solid #bbb;padding:8px 6px;text-align:left;vertical-align:top}th{font-size:11pt;color:#555}'+
+    '.n{white-space:nowrap;font-weight:700}.q{font-size:10pt;color:#666;margin-top:2px}.ok{width:70px}.f{margin-top:36px;display:flex;gap:40px}.f div{flex:1;border-top:1px solid #333;padding-top:6px;font-size:11pt}'+
+    '</style></head><body><h1>Pedido de insumos '+hEsc(p.id)+'</h1><p>Limpieza · Jardines de Vicuña Mackenna · '+hEsc(insFecha(p.at))+' · Solicita: '+hEsc(p.por)+'</p>'+
+    '<table><thead><tr><th>Insumo</th><th>Cantidad</th><th>Recibido</th></tr></thead><tbody>'+rows+'</tbody></table>'+(p.nota?'<p style="margin-top:14px"><b>Nota:</b> '+hEsc(p.nota)+'</p>':'')+
+    '<div class="f"><div>Firma Supervisora</div><div>Firma Administración</div></div><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
+  w.document.close();
+}
+
 </script>
 <script>
 /* ================= SUPERVISORA DE LIMPIEZA (dentro del módulo de personal) ================= */
@@ -2917,7 +3108,7 @@ function cqEvaluarDesdeTorres(id){ CQ.data=null; cqEvaluar(id); }
   /* ---------- vistas ---------- */
   function header(){
     var sub = S.code ? esc(S.user)+' · '+esc(S.code) : 'Limpieza · Jardines de Vicuña Mackenna';
-    var ttl = S.screen==='pauta' ? 'Mi pauta' : (S.screen==='scan') ? 'Escanear espacio' : S.screen==='gate' ? 'Escanear espacio' : S.screen==='espacio' ? esc(S.space.nombre) : (S.screen==='login' && S.want && S.want!=='Limpieza') ? 'Ingreso del personal' : 'Reporte rápido';
+    var ttl = S.screen==='insumos' ? 'Pedir insumos' : S.screen==='pauta' ? 'Mi pauta' : (S.screen==='scan') ? 'Escanear espacio' : S.screen==='gate' ? 'Escanear espacio' : S.screen==='espacio' ? esc(S.space.nombre) : (S.screen==='login' && S.want && S.want!=='Limpieza') ? 'Ingreso del personal' : 'Reporte rápido';
     var h = '<div class="top"><div class="top-row"><h1>'+ttl+'<small>'+sub+'</small></h1>';
     if(S.code && (S.screen==='home'||S.screen==='pauta'||S.screen==='scan')) h += '<button class="ghost-btn" data-a="logout">Salir</button>';
     h += '</div>';
@@ -2950,6 +3141,7 @@ function cqEvaluarDesdeTorres(id){ CQ.data=null; cqEvaluar(id); }
     var h = '<p class="hello">Hola, '+esc(S.user)+'</p><p class="hello-s">¿Viste algo que arreglar? Avísalo aquí.</p>';
     if(pg.urg) h += '<button class="urg-alert" data-a="tab" data-v="pauta"><span class="qi">'+Icon('alert')+'</span><span><b>'+pg.urg+' tarea'+(pg.urg>1?'s':'')+' urgente'+(pg.urg>1?'s':'')+'</b><span class="s">'+(pg.urgNoVista?'Toca aquí y confirma que la viste':'Márcala cuando la termines')+'</span></span><span class="go">›</span></button>';
     h += '<button class="abtn primary big" data-a="new">＋ Reportar una falla</button>';
+    h += '<button class="quick ins-q" data-a="insumos"><span class="qi">'+Icon('layers')+'</span><div><b>Pedir insumos</b><span>Cloro, bolsas, guantes, papel…</span></div><span class="go">›</span></button>';
     if(S.last && S.last.torre) h += '<div style="height:12px"></div><button class="quick" data-a="same"><span class="qi">'+Icon('pin')+'</span><div><b>Seguir en el mismo lugar</b><span>'+esc(locLabel(S.last))+'</span></div></button>';
     if(pg.tot>0){
       h += '<button class="pcard" data-a="tab" data-v="pauta"><div class="r"><span class="qi">'+Icon('check')+'</span><b>Mi pauta de hoy</b><span class="an">'+pg.ok+'/'+pg.tot+'</span></div><div class="prog"><i style="width:'+Math.round(pg.ok/pg.tot*100)+'%"></i></div>'+(pg.pend?'<span class="newtag">● '+pg.pend+' tarea'+(pg.pend>1?'s':'')+' nueva'+(pg.pend>1?'s':'')+' de Administración</span>':'')+'</button>';
@@ -2967,6 +3159,46 @@ function cqEvaluarDesdeTorres(id){ CQ.data=null; cqEvaluar(id); }
   }
   function taskBtn(ref, text, done, extra, special){
     return '<button class="task '+(done?'adone':'')+(special?' special':'')+'" data-a="chk" data-v="'+esc(ref)+'" data-t="'+esc(text)+'" aria-pressed="'+(done?'true':'false')+'"><span class="bx">✓</span><span class="tx">'+(special?'<span class="from">'+esc(special===true?'Tarea nueva':special)+(extra?' · '+esc(extra):'')+'</span><br>':'')+esc(text)+'</span></button>';
+  }
+  /* ---------- Insumos ---------- */
+  S.ins = {cat: lsGet('aseo_ins_cat', []), mias: [], q: {}, torre: '', lugar: '', nota: '', cargando: false};
+  var INS_EST = {Pendiente:['Pedido enviado','var(--warn)'], Pedido:['La Supervisora lo pidió','#7DB4E6'], Entregado:['Entregado','var(--ok)'], Rechazado:['No se entregó','var(--err)']};
+  function insTotal(){ var n=0; Object.keys(S.ins.q).forEach(function(k){ if(S.ins.q[k]>0) n++; }); return n; }
+  function insCargar(){
+    if(!S.ins.torre && S.pauta && S.pauta.espacios && S.pauta.espacios[0]){ var m=/Torre ([ABCD])/.exec(S.pauta.espacios[0].nombre||''); if(m) S.ins.torre=m[1]; }
+    S.ins.cargando=true;
+    post({action:'insumosPersonal', codigo:S.code}).then(function(res){
+      S.ins.cargando=false;
+      if(res && res.success){ S.ins.cat=res.catalogo; S.ins.mias=res.mias; lsSet('aseo_ins_cat', res.catalogo); }
+      if(S.screen==='insumos'){ S.keep=true; render(); }
+    }).catch(function(){ S.ins.cargando=false; if(S.screen==='insumos'){ S.keep=true; render(); } });
+  }
+  function vInsumos(){
+    var I=S.ins, h='<p class="hello" style="font-size:1.4rem">¿Qué te falta?</p><p class="hello-s">Marca la cantidad y envía. La Supervisora lo recibe al tiro.</p>';
+    h+='<p class="ins-lb">¿Para qué torre?</p><div class="ins-tw">'+['A','B','C','D','Z'].map(function(t){ return '<button class="'+(I.torre===t?'on':'')+'" data-a="inst" data-v="'+t+'" aria-pressed="'+(I.torre===t)+'">'+(t==='Z'?'Áreas comunes':'Torre '+t)+'</button>'; }).join('')+'</div>';
+    if(!I.cat.length) h+='<p class="ahint" style="margin-left:0">'+(I.cargando?'Cargando la lista…':'No se pudo cargar la lista. Revisa tu conexión.')+'</p>';
+    h+='<div class="ins-l">'+I.cat.map(function(c){ var q=I.q[c.id]||0;
+      return '<div class="ins-r'+(q?' on':'')+'"><div class="ins-n"><b>'+esc(c.nombre)+'</b><span>'+(q?q+' '+esc(c.unidad)+(q>1&&!/s$/.test(c.unidad)?'s':''):esc(c.unidad))+'</span></div>'+
+        '<div class="ins-st"><button data-a="insq" data-v="'+esc(c.id)+'|-1" aria-label="Menos '+esc(c.nombre)+'"'+(q?'':' disabled')+'>−</button><span aria-live="polite">'+q+'</span><button data-a="insq" data-v="'+esc(c.id)+'|1" aria-label="Más '+esc(c.nombre)+'">+</button></div></div>'; }).join('')+'</div>';
+    h+='<label class="ins-lb" for="insLugar">¿Dónde lo necesitas? <span>(opcional)</span></label><input id="insLugar" class="ins-in" maxlength="80" placeholder="Ej: bodega piso -1" value="'+esc(I.lugar)+'">';
+    h+='<label class="ins-lb" for="insNota">Comentario <span>(opcional)</span></label><textarea id="insNota" class="ins-in" rows="2" maxlength="200" placeholder="Ej: se acabó el cloro del carro">'+esc(I.nota)+'</textarea>';
+    if(I.mias.length){
+      h+='<h2 class="ins-h">Mis pedidos</h2>'+I.mias.slice(0,12).map(function(m){ var e=INS_EST[m.estado]||[m.estado,'var(--soft)'];
+        return '<div class="ins-m"><span><b>'+m.cantidad+' '+esc(m.insumo)+'</b><small>'+esc(whenLbl(m.fecha))+(m.motivo?' · '+esc(m.motivo):'')+'</small></span><span class="st" style="--sc:'+e[1]+'">'+esc(e[0])+'</span></div>'; }).join('');
+    }
+    return h;
+  }
+  function insEnviar(){
+    var I=S.ins, items=Object.keys(I.q).filter(function(k){ return I.q[k]>0; }).map(function(k){ return {insumo_id:k, cantidad:I.q[k]}; });
+    if(!items.length) return;
+    var cid='i'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+    queuePush({action:'insumoSolicitar', codigo:S.code, items:items, torre:I.torre, lugar:I.lugar, nota:I.nota, cid:cid});
+    var nombres={}; I.cat.forEach(function(c){ nombres[c.id]=c; });
+    items.forEach(function(x){ I.mias.unshift({insumo:(nombres[x.insumo_id]||{}).nombre||'', cantidad:x.cantidad, estado:'Pendiente', fecha:S.hoy||''}); });
+    I.q={}; I.nota=''; I.lugar='';
+    say(S.online ? 'Pedido enviado a la Supervisora' : 'Pedido guardado. Se envía cuando vuelva internet.');
+    flushQueue(); setTimeout(insCargar, 2500);
+    S.keep=true; render();
   }
   /* Hora límite y cobertura de un lugar */
   function ahoraHM(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
@@ -3134,6 +3366,7 @@ function cqEvaluarDesdeTorres(id){ CQ.data=null; cqEvaluar(id); }
     else if(S.screen==='espacio') body = vEspacio();
     else if(S.screen==='gate') body = vGate();
     else if(S.screen==='done') body = vDone();
+    else if(S.screen==='insumos') body = vInsumos();
     else {
       body = S.step===1 ? vStep1() : S.step===2 ? vStep2() : vStep3();
       var canNext = S.step===1 ? locOk() : S.step===2 ? S.cat>=0 : (!otra() || S.nota.trim().length>2);
@@ -3142,6 +3375,7 @@ function cqEvaluarDesdeTorres(id){ CQ.data=null; cqEvaluar(id); }
                   : '<button class="abtn primary ok" data-a="send" '+(canNext&&!S.busy?'':'disabled')+'>'+(S.busy?'Enviando…':'Enviar reporte ✓')+'</button>')+'</div>';
     }
     if(S.code && (S.screen==='home'||S.screen==='pauta'||S.screen==='scan')) bar = vNav();
+    if(S.screen==='insumos') bar = '<div class="bar"><button class="abtn" data-a="home">‹ Volver</button><button class="abtn primary" data-a="inssend"'+(insTotal()?'':' disabled')+'>Enviar pedido'+(insTotal()?' ('+insTotal()+')':'')+'</button></div>';
     if(S.screen==='espacio') bar = '<div class="bar"><button class="abtn" data-a="espback">‹ Volver</button><button class="abtn primary" data-a="repHere">🚨 Reportar falla aquí</button></div>';
     app.innerHTML = (S.online?'':'<div class="offline">Sin internet · lo que hagas se enviará solo después</div>')+header()+'<div class="body" id="aseoBody">'+body+'</div>'+bar+(S.toast?'<div class="atoast" role="status">'+esc(S.toast)+'</div>':'');
     var nb = $('aseoBody'); if(nb) nb.scrollTop = (S.keep ? keepScroll : 0); S.keep=false;
@@ -3336,6 +3570,10 @@ function cqEvaluarDesdeTorres(id){ CQ.data=null; cqEvaluar(id); }
     else if(a==='step'){ S.step=parseInt(v,10); }
     else if(a==='send'){ return sendReport(); }
     else if(a==='home'){ S.screen='home'; }
+    else if(a==='insumos'){ S.screen='insumos'; insCargar(); }
+    else if(a==='insq'){ var pq=v.split('|'); S.ins.q[pq[0]]=Math.max(0,Math.min(99,(S.ins.q[pq[0]]||0)+parseInt(pq[1],10))); S.keep=true; }
+    else if(a==='inst'){ S.ins.torre = S.ins.torre===v ? '' : v; S.keep=true; }
+    else if(a==='inssend'){ return insEnviar(); }
     else if(a==='chk'){ toggleTask(v, el.getAttribute('data-t')||''); S.keep=true; }
     else if(a==='space'){ openGate(v); return; }
     else if(a==='gateback'){ clearHash(); S.screen=S.code?'scan':'login'; S.err=''; }
@@ -3353,7 +3591,7 @@ function cqEvaluarDesdeTorres(id){ CQ.data=null; cqEvaluar(id); }
     var t = e.target.closest('[data-a]'); if(!t || !root.contains(t) || t.disabled) return;
     act(t.getAttribute('data-a'), t.getAttribute('data-v'), t);
   });
-  root.addEventListener('input', function(e){ if(e.target.id==='nota') S.nota=e.target.value; });
+  root.addEventListener('input', function(e){ if(e.target.id==='nota') S.nota=e.target.value; if(e.target.id==='insNota') S.ins.nota=e.target.value; if(e.target.id==='insLugar') S.ins.lugar=e.target.value; });
   root.addEventListener('keydown', function(e){
     if(e.key==='Enter' && e.target.id==='uCode') act('login'); if(e.key==='Enter' && e.target.id==='gCode') act('gate');
   });
@@ -3530,11 +3768,11 @@ var AdminApp = (function(){
   function resume(){ var u=saved(); if(u&&u.codigo){ start(u); return true; } return false; }
 
   /* ----- pestañas ----- */
-  var TABS=[['reportes','Reportes','inbox'],['tareas','Tareas','bolt'],['pautas','Pautas','calendar'],['torres','Torres','building'],['equipo','Equipo','users'],['analisis','Análisis','chart']];
+  var TABS=[['reportes','Reportes','inbox'],['tareas','Tareas','bolt'],['pautas','Pautas','calendar'],['torres','Torres','building'],['insumos','Insumos','layers'],['equipo','Equipo','users'],['analisis','Análisis','chart']];
   function renderTabs(){
     var nN=AD.nuevos.length, nU=AD.nuevos.filter(function(x){return x.urgente;}).length, nT=AD.porAsignar.length;
     $id('adTabs').innerHTML=TABS.filter(function(t){ return !(isSup() && t[0]==='reportes'); }).map(function(t){
-      var b=''; if(t[0]==='reportes'&&nN) b='<span class="bdg'+(nU?' red':'')+'">'+nN+'</span>'; if(t[0]==='tareas'&&nT) b='<span class="bdg red">'+nT+'</span>';
+      var b=''; if(t[0]==='reportes'&&nN) b='<span class="bdg'+(nU?' red':'')+'">'+nN+'</span>'; if(t[0]==='tareas'&&nT) b='<span class="bdg red">'+nT+'</span>'; if(t[0]==='insumos'&&AD.insPend) b='<span class="bdg">'+AD.insPend+'</span>';
       return '<button role="tab" aria-selected="'+(STATE.view===t[0])+'" onclick="AdminApp.go(\''+t[0]+'\')"><span class="ti" aria-hidden="true">'+Icon(t[2])+'</span>'+t[1]+b+'</button>';
     }).join('');
     var snd=$id('adSound'); if(snd){ snd.innerHTML=Icon(Alarma.ready()?'bell':'belloff')+'<span>'+(Alarma.ready()?'Sonido':'Activar sonido')+'</span>'; snd.title=Alarma.ready()?'Sonido de alertas activado':'Activar sonido de alertas'; snd.setAttribute('aria-label', snd.title); }
@@ -3557,12 +3795,14 @@ var AdminApp = (function(){
     else if(STATE.view==='tareas') loadTareas();
     else if(STATE.view==='equipo'||STATE.view==='pautas') aseoLoad();
     else if(STATE.view==='torres') tzLoad();
+    else if(STATE.view==='insumos') insLoad();
     else if(STATE.view==='analisis'){ if(!AD.A) loadAnalisis(); }
   }
   function render(){
     if(STATE.view==='equipo') return renderAseoAdmin();
     if(STATE.view==='pautas') return renderPautas();
     if(STATE.view==='torres') return renderTorres();
+    if(STATE.view==='insumos') return renderInsumos();
     var host=$id('mainList');
     if(STATE.view==='reportes') host.innerHTML=vReportes();
     else if(STATE.view==='tareas') host.innerHTML=vTareas();
@@ -3578,7 +3818,7 @@ var AdminApp = (function(){
       if(!res.success) return;
       var sv=Date.parse(res.ahora); if(!isNaN(sv)) AD.skew=sv-Date.now();
       var antes=AD.nuevos.map(function(x){return x.id;}).join(','), antesT=AD.porAsignar.map(function(x){return x.id;}).join(',');
-      AD.nuevos=res.nuevos||[]; AD.porAsignar=res.porAsignar||[]; AD.porExportar=res.porExportar||0; AD.alarma=!!res.alarma;
+      AD.nuevos=res.nuevos||[]; AD.porAsignar=res.porAsignar||[]; AD.porExportar=res.porExportar||0; AD.alarma=!!res.alarma; var insAntes=AD.insPend; AD.insPend=res.insumosPend||0; if(insAntes!==undefined && AD.insPend!==insAntes && STATE.view==='insumos' && typeof insLoad==='function') insLoad(true);
       if(AD.nuevos.some(function(x){return x.urgente;})) Alarma.start('adm'); else Alarma.stop('adm');
       if(isSup() && AD.porAsignar.length) Alarma.start('sup'); else Alarma.stop('sup');
       renderTabs();
