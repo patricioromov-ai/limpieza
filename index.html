@@ -35,7 +35,7 @@
    Pega aquí la URL de la implementación de Apps Script (termina en /exec).
    Es la misma para todos: personal, Supervisora y Administración. */
 window.API_URL = 'https://script.google.com/macros/s/AKfycbxTJFS1rUXHTtmjzwVp5o5XznCtrHcgkysqUtaGtCW56fa1ciab1KJNUXMho75c7yqzfA/exec';
-window.APP_VERSION = '20261206-193828';
+window.APP_VERSION = '20261206-195748';
 /* Opcional: dirección pública de esta página, para los QR (déjalo vacío para usar la dirección actual). */
 window.APP_URL = '';
 </script>
@@ -1500,6 +1500,20 @@ small{font-size:.9em}
 .est-b{border-color:rgba(247,201,72,.6) !important; color:#F7C948 !important}
 .est-btn{background:linear-gradient(135deg,#FFE58A,#E0AE2E) !important; color:#2A1C00 !important; border:0 !important}
 #aseoRoot .av-ov.quieto,#aseoRoot .av-ov.quieto .av-ic{animation:none}
+/* v2.5 · respuestas a los avisos */
+#aseoRoot .av-q{margin:0 0 8px; font-weight:700; font-size:.95rem; opacity:.85}
+#aseoRoot .av-r2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+#aseoRoot .av-r2 .abtn{min-height:60px; font-size:1.15rem}
+#aseoRoot .av-rs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+#aseoRoot .av-rs button{display:flex; align-items:center; gap:8px; text-align:left; min-height:52px; padding:8px 10px; border-radius:14px; border:1px solid rgba(255,255,255,.12); background:#1A2943; color:inherit; font:600 .92rem/1.2 inherit}
+#aseoRoot .av-rs button span{font-size:1.25rem}
+#aseoRoot .av-otra{display:flex; gap:8px; margin-top:10px}
+#aseoRoot .av-otra input{flex:1; min-height:52px}
+#aseoRoot .av-card{max-height:calc(100vh - 32px); overflow:auto}
+#aseoRoot .av-mr{color:#7FE6F5}
+.eqc-avp span.rsp{background:rgba(31,200,227,.16); color:#7FE6F5; opacity:1}
+.eqc-avp span small{opacity:.7}
+#aseoRoot .av-otra{flex-direction:column} #aseoRoot .av-otra .abtn{min-height:52px}
 
 </style>
 </head>
@@ -2890,9 +2904,9 @@ function renderAvisos(){
   h+='<div class="as-card"><h3 style="margin:0 0 8px">Avisos enviados <span class="as-m">· últimos 30 días</span></h3>';
   if(!D.avisos.length) h+='<p class="as-m" style="margin:0">Todavía no hay avisos.</p>';
   h+=D.avisos.map(function(a){
-    var n=a.para.filter(function(x){return x.leido;}).length;
-    return '<div class="eqc-av"><div class="eqc-avt"><b>'+aEsc(a.texto)+'</b><small>'+aEsc(eqcHora(a.at))+' · '+aEsc(a.de)+'</small></div><span class="pill '+(n===a.para.length?'ok':n?'warn':'')+'">Leído '+n+'/'+a.para.length+'</span>'+
-      '<div class="eqc-avp">'+a.para.map(function(x){ return '<span class="'+(x.leido?'ok':'')+'" title="'+(x.leido?'Leído '+aEsc(eqcHora(x.leido)):'Sin leer')+'">'+(x.leido?'✓ ':'○ ')+aEsc(x.nombre)+'</span>'; }).join('')+'</div></div>';
+    var n=a.para.filter(function(x){return x.leido;}).length, nr=a.para.filter(function(x){return x.respuesta;}).length;
+    return '<div class="eqc-av"><div class="eqc-avt"><b>'+aEsc(a.texto)+'</b><small>'+aEsc(eqcHora(a.at))+' · '+aEsc(a.de)+'</small></div><span class="pill '+(n===a.para.length?'ok':n?'warn':'')+'">Leído '+n+'/'+a.para.length+(nr?' · '+nr+' respuesta'+(nr===1?'':'s'):'')+'</span>'+
+      '<div class="eqc-avp">'+a.para.map(function(x){ return '<span class="'+(x.respuesta?'rsp':x.leido?'ok':'')+'" title="'+(x.leido?'Leído '+aEsc(eqcHora(x.leido)):'Sin leer')+'">'+(x.leido?'✓ ':'○ ')+aEsc(x.nombre)+(x.respuesta?': <b>“'+aEsc(x.respuesta)+'”</b> <small>'+aEsc(eqcHora(x.respuestaAt).replace(/^Hoy /,''))+'</small>':'')+'</span>'; }).join('')+'</div></div>';
   }).join('')+'</div>';
   // 4) teléfonos
   h+='<div class="as-card"><details'+(EQC.telEdit?' open':'')+' ontoggle="if(this.open&&!EQC.telEdit){EQC.telEdit={};}"><summary><b>Teléfonos para WhatsApp</b> <span class="as-m">· '+D.personas.filter(function(p){return p.wsp;}).length+' de '+D.personas.length+' con número</span></summary>'+
@@ -3439,7 +3453,7 @@ function estrellaDar(){
     if(S.licencia) h += '<div class="lic-msg">🌴 <span><b>'+esc(S.licencia.tipo)+' hasta el '+esc(fechaCorta(S.licencia.hasta))+'</b>Tu pauta la cubren tus compañeras. ¡Que descanses!</span></div>';
     (S.ayuda||[]).forEach(function(a){ h += '<div class="sos-state '+(a.estado==='En camino'?'ok':'')+'">'+(a.estado==='En camino'?'🏃 <span><b>'+esc(a.atendidaPor||'Alguien')+' va en camino</b>Tu pedido de ayuda: '+esc(a.tipo)+'</span>':'⏳ <span><b>Pediste ayuda · '+esc(a.tipo)+'</b>La Supervisora y Administración ya recibieron el aviso.</span>')+'</div>'; });
     var avHoy=(S.avisos||[]).filter(function(a){ return a.leido && (a.at||'').slice(0,10)===S.hoy; }).slice(0,3);
-    if(avHoy.length) h += '<div class="av-list"><b>Mensajes de hoy</b>'+avHoy.map(function(a){ return '<p>📣 '+esc(a.texto)+'<small>'+esc(a.de)+' · '+esc((a.at||'').slice(11,16))+'</small></p>'; }).join('')+'</div>';
+    if(avHoy.length) h += '<div class="av-list"><b>Mensajes de hoy</b>'+avHoy.map(function(a){ return '<p>📣 '+esc(a.texto)+'<small>'+esc(a.de)+' · '+esc((a.at||'').slice(11,16))+(a.respuesta?' · Respondiste: <b class="av-mr">'+esc(a.respuesta)+'</b>':'')+'</small></p>'; }).join('')+'</div>';
     if(pg.urg) h += '<button class="urg-alert" data-a="tab" data-v="pauta"><span class="qi">'+Icon('alert')+'</span><span><b>'+pg.urg+' tarea'+(pg.urg>1?'s':'')+' urgente'+(pg.urg>1?'s':'')+'</b><span class="s">'+(pg.urgNoVista?'Toca aquí y confirma que la viste':'Márcala cuando la termines')+'</span></span><span class="go">›</span></button>';
     h += '<button class="abtn primary big" data-a="new">＋ Reportar una falla</button>';
     h += '<button class="quick sos-q" data-a="ayuda"><span class="qi">🆘</span><div><b>Necesito ayuda</b><span>Accidente, riesgo o apoyo urgente</span></div><span class="go">›</span></button>';
@@ -3752,16 +3766,24 @@ function estrellaDar(){
     }).catch(function(){ S.busy=false; queuePush(p); S.screen='home'; say('Sin señal: se enviará cuando vuelva internet. Si es grave, LLAMA.'); });
   }
   /* ---------- Avisos de Administración / Supervisora ---------- */
+  var AV_RESP=[['👍','Lo vi'],['🏃','Voy'],['⏳','Voy en 10 min'],['🍽️','Almorzando, voy después'],['🚻','En el baño, ya voy'],['🧹','Ocupada, voy apenas pueda'],['📞','No puedo, te llamo']];
   function vAvisoModal(){
     var L=(S.avisos||[]).filter(function(a){ return !a.leido; }); if(!L.length) return '';
     var a=L[L.length-1];
     var anim = S.avVisto!==a.id; S.avVisto=a.id;
-    return '<div class="av-ov'+(anim?'':' quieto')+'" role="dialog" aria-modal="true" aria-labelledby="avTt"><div class="av-card"><div class="av-ic">📣</div><p class="av-de" id="avTt">Mensaje de '+esc(a.de)+'</p><p class="av-tx">'+esc(a.texto)+'</p><p class="av-hr">'+esc(fechaCorta((a.at||'').slice(0,10)))+' · '+esc((a.at||'').slice(11,16))+(L.length>1?' · '+(L.length-1)+' mensaje'+(L.length>2?'s':'')+' más':'')+'</p><button class="abtn primary big" data-a="avok" data-v="'+esc(a.id)+'">Entendido ✓</button></div></div>';
+    var otra = S.avOtra===a.id;
+    return '<div class="av-ov'+(anim?'':' quieto')+'" role="dialog" aria-modal="true" aria-labelledby="avTt"><div class="av-card"><div class="av-ic">📣</div><p class="av-de" id="avTt">Mensaje de '+esc(a.de)+'</p><p class="av-tx">'+esc(a.texto)+'</p><p class="av-hr">'+esc(fechaCorta((a.at||'').slice(0,10)))+' · '+esc((a.at||'').slice(11,16))+(L.length>1?' · '+(L.length-1)+' mensaje'+(L.length>2?'s':'')+' más':'')+'</p>'+
+      '<p class="av-q">Responde con un toque:</p><div class="av-r2">'+AV_RESP.slice(0,2).map(function(r){ return '<button class="abtn primary big" data-a="avr" data-v="'+esc(a.id)+'" data-t="'+esc(r[1])+'">'+r[0]+' '+esc(r[1])+'</button>'; }).join('')+'</div>'+
+      '<div class="av-rs">'+AV_RESP.slice(2).map(function(r){ return '<button data-a="avr" data-v="'+esc(a.id)+'" data-t="'+esc(r[1])+'"><span>'+r[0]+'</span>'+esc(r[1])+'</button>'; }).join('')+
+      '<button data-a="avotra" data-v="'+esc(a.id)+'"><span>✏️</span>Otra respuesta</button></div>'+
+      (otra?'<div class="av-otra"><input id="avTx" class="ins-in" maxlength="160" placeholder="Escribe tu respuesta"><button class="abtn primary" data-a="avrtx" data-v="'+esc(a.id)+'">Enviar</button></div>':'')+
+      '</div></div>';
   }
-  function avisoLeido(id){
-    (S.avisos||[]).forEach(function(a){ if(a.id===id) a.leido='ahora'; });
-    var p={action:'aseoAvisoLeido', codigo:S.code, ids:[id]};
+  function avisoLeido(id, resp){
+    (S.avisos||[]).forEach(function(a){ if(a.id===id){ a.leido='ahora'; if(resp){ a.respuesta=resp; a.respuestaAt=new Date().toISOString(); } } });
+    var p={action:'aseoAvisoLeido', codigo:S.code, ids:[id], respuesta:resp||''};
     post(p).catch(function(){ queuePush(p); });
+    if(resp) say('Respuesta enviada: '+resp);
   }
   /* ---------- Colores según avance y celebraciones ---------- */
   function nivel(pg){ if(!pg.tot) return ''; var f=pg.ok/pg.tot; return f>=1?'oro':f>=.8?'plata':f>=.5?'bronce':''; }
@@ -3978,6 +4000,9 @@ function estrellaDar(){
     else if(a==='sosw'){ var d2=$('sosDet'); if(d2) S.sos.det=d2.value; S.sos.torre = S.sos.torre===v ? '' : v; S.keep=true; }
     else if(a==='sossend'){ return sosEnviar(); }
     else if(a==='avok'){ avisoLeido(v); S.keep=true; }
+    else if(a==='avr'){ avisoLeido(v, el.getAttribute('data-t')||''); S.avOtra=''; S.keep=true; }
+    else if(a==='avotra'){ S.avOtra=v; S.keep=true; render(); var it=$('avTx'); if(it) it.focus(); return; }
+    else if(a==='avrtx'){ var tx=$('avTx'); var val=(tx&&tx.value||'').trim(); if(val.length<2){ if(tx) tx.focus(); return; } avisoLeido(v, val); S.avOtra=''; S.keep=true; }
     else if(a==='insq'){ var pq=v.split('|'); S.ins.q[pq[0]]=Math.max(0,Math.min(99,(S.ins.q[pq[0]]||0)+parseInt(pq[1],10))); S.keep=true; }
     else if(a==='inst'){ S.ins.torre = S.ins.torre===v ? '' : v; S.keep=true; }
     else if(a==='inssend'){ return insEnviar(); }
@@ -4231,6 +4256,9 @@ var AdminApp = (function(){
       AD.nuevos=res.nuevos||[]; AD.porAsignar=res.porAsignar||[]; AD.porExportar=res.porExportar||0; AD.alarma=!!res.alarma; var insAntes=AD.insPend; AD.insPend=res.insumosPend||0; if(insAntes!==undefined && AD.insPend!==insAntes && STATE.view==='insumos' && typeof insLoad==='function') insLoad(true);
       if(AD.nuevos.some(function(x){return x.urgente;})) Alarma.start('adm'); else Alarma.stop('adm');
       if(isSup() && AD.porAsignar.length) Alarma.start('sup'); else Alarma.stop('sup');
+      var rsp=res.respuestas||[], vistas=AD.rspVistas;
+      if(vistas){ var nuevas=rsp.filter(function(r){ return vistas.indexOf(r.id+r.at)===-1; }); if(nuevas.length){ var u1=nuevas[nuevas.length-1]; showToast('💬 '+u1.nombre+' respondió: “'+u1.respuesta+'”'+(nuevas.length>1?' (y '+(nuevas.length-1)+' más)':'')); try{ Alarma.beep(1); }catch(e){} if(STATE.view==='avisos' && window.eqcLoad) eqcLoad(true); } }
+      AD.rspVistas=rsp.map(function(r){ return r.id+r.at; });
       var ayAntes=(AD.ayuda||[]).map(function(a){return a.id+a.estado;}).join(','); AD.ayuda=res.ayuda||[];
       if(AD.ayuda.some(function(a){return a.estado==='Nueva';})) Alarma.start('ayuda'); else Alarma.stop('ayuda');
       if(ayAntes!==AD.ayuda.map(function(a){return a.id+a.estado;}).join(',') && STATE.view==='avisos' && window.eqcLoad) eqcLoad(true);
