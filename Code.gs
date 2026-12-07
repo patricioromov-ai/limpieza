@@ -677,7 +677,7 @@ function aseoReport(body) {
       Aviso_Tel: si(body.aviso_tel), Aviso_Tel_Hora: body.aviso_tel ? at : ''
     });
     evento('reportado', 'reporte', id, actorDe(a), (urg ? '[URGENTE] ' : '') + categoria + ' · ' + body.torre, { foto: !!fotoId, cid: cid });
-    if (urg) notificar({ perfiles: ['Administración'] }, '🚨 Reporte urgente · ' + body.torre, categoria + (body.detalle ? ' · ' + cleanTxt(body.detalle, 100) : ''), 'rep-' + id);
+    if (urg) notificar({ perfiles: ['Administración'] }, '🚨 ' + categoria + ' · Torre ' + body.torre, 'Reporte urgente' + (body.detalle ? ' · ' + cleanTxt(body.detalle, 100) : ''), 'rep-' + id);
     if (body.aviso_tel) evento('aviso_telefono', 'reporte', id, actorDe(a), 'Avisó por teléfono a Administración', { hora: at });
     return { success: true, id: id, folio: id };
   });
@@ -894,8 +894,8 @@ function crearTareas(body, actor, origenPerfil) {
       });
       evento('tarea_creada', 'tarea', id, actor, (urg ? '[URGENTE] ' : '') + texto.slice(0, 120), { destino: c ? c : 'Supervisora', grupo: grupo });
       if (c) evento('tarea_asignada', 'tarea', id, actor, 'Asignada a ' + c + ' · ' + pers[c].nombre, { a: c });
-      if (c && urg) notificar({ codigos: [c] }, '🚨 Tarea urgente', texto, 'tarea-' + id);
-      if (!c) notificar({ perfiles: ['Supervisora'] }, '🚨 Urgente por asignar', texto, 'tarea-' + id);
+      if (c && urg) notificar({ codigos: [c] }, '🚨 ' + texto, 'Tarea urgente · Toca para verla', 'tarea-' + id);
+      if (!c) notificar({ perfiles: ['Supervisora'] }, '🚨 ' + texto, 'Urgente por asignar · Toca para asignarla', 'tarea-' + id);
       if (aviso) evento('aviso_telefono', 'tarea', id, actor, 'Avisó por teléfono' + (c ? '' : ' a la Supervisora'), { hora: horaAIso(body.aviso_tel_hora) });
     });
   });
@@ -911,7 +911,7 @@ function asignarTarea(id, para, actor) {
     if (t.Estado !== 'Por asignar') return { success: false, error: 'Esa tarea ya fue asignada' + (t.Asignada_Por ? ' por ' + t.Asignada_Por : '') };
     updateObj(SH_TAREAS, t._r, { Codigo: c, Estado: 'Asignada', Asignada_At: isoNow(), Asignada_Por: actor.nombre });
     evento('tarea_asignada', 'tarea', t.Id, actor, 'Asignada a ' + c + ' · ' + pers[c].nombre, { a: c });
-    notificar({ codigos: [c] }, esSi(t.Urgente) ? '🚨 Tarea urgente' : '📋 Tarea nueva', t.Texto, 'tarea-' + t.Id);
+    notificar({ codigos: [c] }, (esSi(t.Urgente) ? '🚨 ' : '📋 ') + t.Texto, (esSi(t.Urgente) ? 'Tarea urgente' : 'Tarea nueva') + ' · Toca para verla', 'tarea-' + t.Id);
     return { success: true, id: t.Id, para: pers[c].nombre };
   });
 }
@@ -1715,7 +1715,7 @@ function avisoEnviar(body) {
   return withLock(() => {
     cods.forEach((c, i) => appendObj(SH_AVISOS, { Id: grupo + '-' + i, Grupo: grupo, At: at, Fecha: hoy, De: GA.nombre, De_Perfil: GA.perfil || 'Administración', Codigo: c, Nombre: pers[c].nombre, Texto: texto, Leido_At: '' }));
     evento('aviso', 'grupo', grupo, actorDe(GA), texto.slice(0, 120) + ' · a ' + cods.length + ' persona' + (cods.length === 1 ? '' : 's'));
-    notificar({ codigos: cods }, '📣 Mensaje de ' + GA.nombre, texto, 'aviso-' + grupo);
+    notificar({ codigos: cods }, '📣 ' + texto, 'De ' + GA.nombre + ' · Toca para responder', 'aviso-' + grupo);
     return { success: true, n: cods.length, grupo: grupo };
   });
 }
@@ -1740,7 +1740,7 @@ function aseoAvisoLeido(body) {
       const ch = {};
       if (!r.Leido_At) ch.Leido_At = at;
       if (resp) { ch.Respuesta = resp; ch.Respuesta_At = at; }
-      if (Object.keys(ch).length) { updateObj(SH_AVISOS, r._r, ch); n++; if (resp) { evento('aviso_respuesta', 'aviso', r.Id, actorDe(a), resp + ' · a: ' + cleanTxt(r.Texto, 80)); notificar({ perfiles: ['Supervisora', 'Administración'] }, '💬 ' + a.nombre + ' respondió', '“' + resp + '” · a: ' + cleanTxt(r.Texto, 80), 'resp-' + r.Id); } }
+      if (Object.keys(ch).length) { updateObj(SH_AVISOS, r._r, ch); n++; if (resp) { evento('aviso_respuesta', 'aviso', r.Id, actorDe(a), resp + ' · a: ' + cleanTxt(r.Texto, 80)); notificar({ perfiles: ['Supervisora', 'Administración'] }, '💬 ' + a.nombre + ': ' + resp, 'Respondió a: ' + cleanTxt(r.Texto, 120), 'resp-' + r.Id); } }
     });
     return { success: true, n: n };
   });
@@ -1759,7 +1759,7 @@ function aseoAyuda(body) {
     appendObj(SH_AYUDA, { Id: id, At: isoNow(), Fecha: hoyStr(), Codigo: a.codigo, Nombre: a.nombre, Tipo: tipo, Detalle: cleanTxt(body.detalle, 300),
       Torre: torre === 'Z' ? 'Áreas comunes' : torre ? 'Torre ' + torre : '', Estado: 'Nueva', Atendida_At: '', Atendida_Por: '', Cerrada_At: '' });
     evento('ayuda', 'ayuda', id, actorDe(a), tipo + (body.detalle ? ' · ' + cleanTxt(body.detalle, 100) : ''));
-    notificar({ perfiles: ['Supervisora', 'Administración'] }, '🆘 ' + a.nombre + ' pide ayuda', tipo + (torre ? ' · ' + (torre === 'Z' ? 'Áreas comunes' : 'Torre ' + torre) : '') + (body.detalle ? ' · ' + cleanTxt(body.detalle, 100) : ''), 'ayuda-' + id);
+    notificar({ perfiles: ['Supervisora', 'Administración'] }, '🆘 ' + a.nombre + ': ' + tipo, 'Pide ayuda' + (torre ? ' · ' + (torre === 'Z' ? 'Áreas comunes' : 'Torre ' + torre) : '') + (body.detalle ? ' · ' + cleanTxt(body.detalle, 100) : ''), 'ayuda-' + id);
     return { success: true, id: id };
   });
 }
@@ -1852,7 +1852,7 @@ function estrellaDar(body) {
     const id = nuevoId('S');
     appendObj(SH_ESTRELLAS, { Id: id, At: isoNow(), Fecha: hoyStr(), Codigo: c, Nombre: pers[c].nombre, Motivo: motivo, Por: GA.nombre, Visto_At: '' });
     evento('estrella', 'persona', c, actorDe(GA), pers[c].nombre + ' · ' + motivo);
-    notificar({ codigos: [c] }, '⭐ ¡Ganaste una estrella!', motivo, 'estrella-' + id);
+    notificar({ codigos: [c] }, '⭐ ' + motivo, '¡Ganaste una estrella! Toca para verla', 'estrella-' + id);
     return { success: true, id: id };
   });
 }

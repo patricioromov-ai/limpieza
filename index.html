@@ -35,7 +35,7 @@
    Pega aquí la URL de la implementación de Apps Script (termina en /exec).
    Es la misma para todos: personal, Supervisora y Administración. */
 window.API_URL = 'https://vcjztbfmheypqxibcees.supabase.co/functions/v1/limpieza-api';
-window.APP_VERSION = '20261206-222624';
+window.APP_VERSION = '20261206-224427';
 /* Opcional: dirección pública de esta página, para los QR (déjalo vacío para usar la dirección actual). */
 window.APP_URL = '';
 </script>
@@ -1726,6 +1726,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   }
   window.LimpPush = { estado:pushEstado, activar:pushActivar, probar:pushProbar, ios:esIOS, instalada:instalada };
+
+  /* ---------- abrir desde una notificación ----------
+     La notificación trae su etiqueta (aviso-…, tarea-…, resp-…, ayuda-…, estrella-…). Si la app estaba cerrada llega en ?ir=,
+     si estaba abierta llega por mensaje del service worker. Cada pantalla la toma con LimpIr.tomar(). */
+  var irPend=''; try{ var qp=new URLSearchParams(location.search); irPend=qp.get('ir')||''; if(irPend){ qp.delete('ir'); history.replaceState(null,'',location.pathname+(qp.toString()?'?'+qp.toString():'')+location.hash); } }catch(e){}
+  if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(ev){ var d=ev.data||{}; if(d.tipo==='ir'){ irPend=d.ir||''; try{ window.dispatchEvent(new CustomEvent('limp-ir',{detail:irPend})); }catch(e){} } });
+  window.LimpIr = { tomar:function(){ var x=irPend; irPend=''; return x; }, hay:function(){ return !!irPend; } };
 
   window.LimpApi = { url:url, post:post, device:function(){ return dev; }, setUrl:function(v){ if(v) lsSet('limp_api', v); else { try{ localStorage.removeItem('limp_api'); }catch(e){} } } };
 
@@ -3967,12 +3974,18 @@ function eqcPushSync(){ try{ if(window.LimpPush && LimpPush.estado()==='activo' 
     S.code=''; S.user=''; S.perfil=''; S.pauta={espacios:[],puntuales:[]}; S.reportes=[]; save(); lsDel('aseo_home');
     S.screen='login'; S.err=msg||''; render();
   }
+  // Tocar una notificación: el aviso aparece en grande al cargar (con los botones para responder); una tarea abre la pauta.
+  function irDesdeNotif(){
+    var et = window.LimpIr ? LimpIr.tomar() : ''; if(!et || !S.code) return;
+    S.screen = /^tarea-/.test(et) ? 'pauta' : 'home'; S.keep=true; render(); loadHome(true);
+  }
+  window.addEventListener('limp-ir', function(){ if(S.code && (!S.perfil || S.perfil==='Limpieza')) irDesdeNotif(); });
   function loadHome(silent){
     if(!S.code || (S.perfil && S.perfil!=='Limpieza')) return;
     lastHome = Date.now();
     post({action:'aseoHome', codigo:S.code}).then(function(res){
       S.online = true;
-      if(res.success){ applyHome(res, true); lsSet('aseo_home', res); geoIngreso(res.hoy); if(!pushSync && window.LimpPush && LimpPush.estado()==='activo'){ pushSync=true; LimpPush.activar({codigo:S.code}, false); } }
+      if(res.success){ applyHome(res, true); lsSet('aseo_home', res); if(window.LimpIr && LimpIr.hay()) setTimeout(irDesdeNotif, 0); geoIngreso(res.hoy); if(!pushSync && window.LimpPush && LimpPush.estado()==='activo'){ pushSync=true; LimpPush.activar({codigo:S.code}, false); } }
       else if(AUTH_ERR[res.tipo]) { forceLogout(res.error); return; }
       else if(res.tipo==='bloqueado' && !silent) { say(res.error); return; }
       if(S.screen!=='wiz' && S.screen!=='gate' && S.screen!=='scan') { S.keep=true; render(); } else if(!S.online) render();
@@ -4339,8 +4352,15 @@ var AdminApp = (function(){
     $id('adUser').textContent=u.nombre+(sup?' · '+u.codigo:'');
     $id('adRol').textContent=sup?'Supervisora':'Administración';
     document.body.classList.toggle('is-sup', sup);
-    STATE.view=sup?'tareas':'reportes'; AD.R=AD.T=AD.A=null; ASEO.data=null; renderTabs(); render(); loadView(); startPoll();
+    STATE.view=sup?'tareas':'reportes'; AD.R=AD.T=AD.A=null; ASEO.data=null; renderTabs(); render(); loadView(); startPoll(); irNotif();
   }
+  // Tocar una notificación: respuestas y ayuda abren Avisos; tareas abren Tareas; reportes urgentes abren Reportes.
+  function irNotif(){
+    var et = window.LimpIr ? LimpIr.tomar() : ''; if(!et || !CURRENT_USER) return;
+    var v = /^(resp|ayuda|aviso)-/.test(et) ? 'avisos' : /^tarea-/.test(et) ? 'tareas' : /^rep-/.test(et) && !isSup() ? 'reportes' : '';
+    if(v) go(v); else poll();
+  }
+  window.addEventListener('limp-ir', function(){ if(CURRENT_USER) irNotif(); });
   // La Supervisora entra con su código y ve el panel sin Reportes.
   function startSup(p){ AD.tf.modo='dir'; start({nombre:p.nombre, codigo:p.codigo, rol:'sup', email:''}); }
   function isSup(){ return !!(CURRENT_USER && CURRENT_USER.rol==='sup'); }

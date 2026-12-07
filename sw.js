@@ -3,7 +3,7 @@
      Si no hay señal, se abre la última versión guardada.
    - Íconos y fuentes se guardan en el celular para abrir rápido.
    - Las llamadas a Apps Script y las fotos de Drive NO pasan por aquí (van directo). */
-const VERSION = '20261206-222624';
+const VERSION = '20261206-224427';
 const CACHE = 'limpieza-' + VERSION;
 const CORE = ['./', './manifest.json', './icon-192.png', './badge-96.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -44,13 +44,15 @@ self.addEventListener('push', e => {
   const titulo = d.titulo || 'Limpieza · Jardines de Vicuña Mackenna';
   e.waitUntil(self.registration.showNotification(titulo, {
     body: d.cuerpo || '', tag: d.etiqueta || undefined, renotify: !!d.etiqueta,
-    icon: 'icon-192.png', badge: 'badge-96.png', vibrate: [200, 100, 200], requireInteraction: true, timestamp: Date.now(), data: { url: './' }
+    icon: 'icon-192.png', badge: 'badge-96.png', vibrate: [200, 100, 200], requireInteraction: true, timestamp: Date.now(), data: { ir: d.etiqueta || '' }
   }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  // Al tocarla se abre la app justo donde corresponde (el aviso para responder, la pauta, los pedidos de ayuda…).
+  const ir = (e.notification.data && e.notification.data.ir) || '';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
-    for (const w of ws) { if ('focus' in w) { w.focus(); return; } }
-    return self.clients.openWindow ? self.clients.openWindow(e.notification.data && e.notification.data.url || './') : undefined;
+    for (const w of ws) { if ('focus' in w) { try { w.postMessage({ tipo: 'ir', ir }); } catch (_) {} return w.focus(); } }
+    return self.clients.openWindow ? self.clients.openWindow('./' + (ir ? '?ir=' + encodeURIComponent(ir) : '')) : undefined;
   }));
 });
