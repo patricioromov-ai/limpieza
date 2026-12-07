@@ -3,7 +3,7 @@
      Si no hay señal, se abre la última versión guardada.
    - Íconos y fuentes se guardan en el celular para abrir rápido.
    - Las llamadas a Apps Script y las fotos de Drive NO pasan por aquí (van directo). */
-const VERSION = '20261206-212951';
+const VERSION = '20261206-215007';
 const CACHE = 'limpieza-' + VERSION;
 const CORE = ['./', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -35,4 +35,22 @@ self.addEventListener('fetch', e => {
   if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })));
   }
+});
+
+// Notificaciones push: llegan aunque la app esté cerrada o el celular bloqueado.
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { titulo: 'Limpieza', cuerpo: e.data ? e.data.text() : '' }; }
+  const titulo = d.titulo || 'Limpieza · Jardines de Vicuña Mackenna';
+  e.waitUntil(self.registration.showNotification(titulo, {
+    body: d.cuerpo || '', tag: d.etiqueta || undefined, renotify: !!d.etiqueta,
+    icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200], data: { url: './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    for (const w of ws) { if ('focus' in w) { w.focus(); return; } }
+    return self.clients.openWindow ? self.clients.openWindow(e.notification.data && e.notification.data.url || './') : undefined;
+  }));
 });

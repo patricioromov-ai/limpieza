@@ -24,7 +24,7 @@
 /* ===================== CONSTANTES ===================== */
 
 const APP = { nombre: 'limpieza', version: '2.5', comunidad: 'JDVM' };
-const SCHEMA_VERSION = '9';
+const SCHEMA_VERSION = '10';
 
 const SH_CONFIG = 'Config';
 const SH_PERSONAL = 'Personal';
@@ -103,7 +103,8 @@ const COLS = {
   Avisos: ['Id', 'Grupo', 'At', 'Fecha', 'De', 'De_Perfil', 'Codigo', 'Nombre', 'Texto', 'Leido_At', 'Respuesta', 'Respuesta_At'],
   Ayuda: ['Id', 'At', 'Fecha', 'Codigo', 'Nombre', 'Tipo', 'Detalle', 'Torre', 'Estado', 'Atendida_At', 'Atendida_Por', 'Cerrada_At'],
   Permisos: ['Id', 'Codigo', 'Nombre', 'Tipo', 'Desde', 'Hasta', 'Nota', 'Por', 'At'],
-  Estrellas: ['Id', 'At', 'Fecha', 'Codigo', 'Nombre', 'Motivo', 'Por', 'Visto_At']
+  Estrellas: ['Id', 'At', 'Fecha', 'Codigo', 'Nombre', 'Motivo', 'Por', 'Visto_At'],
+  Suscripciones: ['Codigo', 'Perfil', 'Endpoint', 'Datos', 'At', 'Dispositivo']
 };
 
 const CONFIG_DEFAULT = [
@@ -153,7 +154,7 @@ function json(obj) { return ContentService.createTextOutput(JSON.stringify(obj))
 
 const ROUTES = {
   // Personal de limpieza
-  aseoLogin: aseoLogin, aseoHome: aseoHome, aseoUbicacion: aseoUbicacion, ubicacionFijar: ubicacionFijar, aseoAvisoLeido: aseoAvisoLeido, aseoAyuda: aseoAyuda, aseoEstrellaVista: aseoEstrellaVista,
+  aseoLogin: aseoLogin, aseoHome: aseoHome, aseoUbicacion: aseoUbicacion, ubicacionFijar: ubicacionFijar, aseoAvisoLeido: aseoAvisoLeido, aseoAyuda: aseoAyuda, pushSuscribir: pushSuscribir, pushQuitar: pushQuitar, aseoEstrellaVista: aseoEstrellaVista,
   avisoEnviar: avisoEnviar, ayudaAtender: ayudaAtender, permisoGuardar: permisoGuardar, permisoQuitar: permisoQuitar, estrellaDar: estrellaDar, equipoComunicacion: equipoComunicacion, personalTelefonos: personalTelefonos, aseoReport: aseoReport, aseoSpace: aseoSpace, aseoCheck: aseoCheck, aseoVisto: aseoVisto, aseoRespaldo: aseoRespaldo,
   ausenciaPropuesta: ausenciaPropuesta, ausenciaGuardar: ausenciaGuardar, ausenciaQuitar: ausenciaQuitar,
   calidadSugeridos: calidadSugeridos, calidadGuardar: calidadGuardar,
@@ -236,6 +237,12 @@ function sh(name) {
 }
 function tz() { return Session.getScriptTimeZone(); }
 // Dirección pública de una foto. En Apps Script es Drive; en Supabase, el bucket de fotos (FOTO_URL_BASE lo define el servidor).
+// Notificaciones al celular (solo en Supabase: el servidor las envía después de guardar).
+// para: { codigos:[...] } y/o { perfiles:['Supervisora','Administración'] }
+function notificar(para, titulo, cuerpo, etiqueta) {
+  if (typeof PUSH === 'undefined' || !PUSH) return;
+  PUSH.push({ codigos: (para.codigos || []).map(String), perfiles: para.perfiles || [], titulo: String(titulo).slice(0, 80), cuerpo: String(cuerpo || '').slice(0, 180), etiqueta: etiqueta || '' });
+}
 function enSupabase() { return typeof FOTO_URL_BASE !== 'undefined' && !!FOTO_URL_BASE; }
 function urlFoto(id) { return (typeof FOTO_URL_BASE !== 'undefined' && FOTO_URL_BASE) ? FOTO_URL_BASE + id : 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800'; }
 function fmt(d, p) { return Utilities.formatDate(d, tz(), p); }
@@ -670,6 +677,7 @@ function aseoReport(body) {
       Aviso_Tel: si(body.aviso_tel), Aviso_Tel_Hora: body.aviso_tel ? at : ''
     });
     evento('reportado', 'reporte', id, actorDe(a), (urg ? '[URGENTE] ' : '') + categoria + ' · ' + body.torre, { foto: !!fotoId, cid: cid });
+    if (urg) notificar({ perfiles: ['Administración'] }, '🚨 Reporte urgente · ' + body.torre, categoria + (body.detalle ? ' · ' + cleanTxt(body.detalle, 100) : ''), 'rep-' + id);
     if (body.aviso_tel) evento('aviso_telefono', 'reporte', id, actorDe(a), 'Avisó por teléfono a Administración', { hora: at });
     return { success: true, id: id, folio: id };
   });
@@ -886,6 +894,8 @@ function crearTareas(body, actor, origenPerfil) {
       });
       evento('tarea_creada', 'tarea', id, actor, (urg ? '[URGENTE] ' : '') + texto.slice(0, 120), { destino: c ? c : 'Supervisora', grupo: grupo });
       if (c) evento('tarea_asignada', 'tarea', id, actor, 'Asignada a ' + c + ' · ' + pers[c].nombre, { a: c });
+      if (c && urg) notificar({ codigos: [c] }, '🚨 Tarea urgente', texto, 'tarea-' + id);
+      if (!c) notificar({ perfiles: ['Supervisora'] }, '🚨 Urgente por asignar', texto, 'tarea-' + id);
       if (aviso) evento('aviso_telefono', 'tarea', id, actor, 'Avisó por teléfono' + (c ? '' : ' a la Supervisora'), { hora: horaAIso(body.aviso_tel_hora) });
     });
   });
@@ -901,6 +911,7 @@ function asignarTarea(id, para, actor) {
     if (t.Estado !== 'Por asignar') return { success: false, error: 'Esa tarea ya fue asignada' + (t.Asignada_Por ? ' por ' + t.Asignada_Por : '') };
     updateObj(SH_TAREAS, t._r, { Codigo: c, Estado: 'Asignada', Asignada_At: isoNow(), Asignada_Por: actor.nombre });
     evento('tarea_asignada', 'tarea', t.Id, actor, 'Asignada a ' + c + ' · ' + pers[c].nombre, { a: c });
+    notificar({ codigos: [c] }, esSi(t.Urgente) ? '🚨 Tarea urgente' : '📋 Tarea nueva', t.Texto, 'tarea-' + t.Id);
     return { success: true, id: t.Id, para: pers[c].nombre };
   });
 }
@@ -1661,7 +1672,7 @@ function ausenciaQuitar(body) {
 }
 
 /* ===================== ETAPA 3: AVISOS, AYUDA, LICENCIAS Y ESTRELLAS ===================== */
-const SH_AVISOS = 'Avisos', SH_AYUDA = 'Ayuda', SH_PERMISOS = 'Permisos', SH_ESTRELLAS = 'Estrellas';
+const SH_AVISOS = 'Avisos', SH_AYUDA = 'Ayuda', SH_PERMISOS = 'Permisos', SH_ESTRELLAS = 'Estrellas', SH_SUSCRIPCIONES = 'Suscripciones';
 const AYUDA_TIPOS = ['Me accidenté', 'Situación de riesgo', 'Necesito apoyo', 'Otro'];
 const PERMISO_TIPOS = ['Vacaciones', 'Licencia médica', 'Permiso', 'Otro'];
 function rowsDe(name) { try { return readObjs(name); } catch (e) { return []; } }
@@ -1704,6 +1715,7 @@ function avisoEnviar(body) {
   return withLock(() => {
     cods.forEach((c, i) => appendObj(SH_AVISOS, { Id: grupo + '-' + i, Grupo: grupo, At: at, Fecha: hoy, De: GA.nombre, De_Perfil: GA.perfil || 'Administración', Codigo: c, Nombre: pers[c].nombre, Texto: texto, Leido_At: '' }));
     evento('aviso', 'grupo', grupo, actorDe(GA), texto.slice(0, 120) + ' · a ' + cods.length + ' persona' + (cods.length === 1 ? '' : 's'));
+    notificar({ codigos: cods }, '📣 Mensaje de ' + GA.nombre, texto, 'aviso-' + grupo);
     return { success: true, n: cods.length, grupo: grupo };
   });
 }
@@ -1728,7 +1740,7 @@ function aseoAvisoLeido(body) {
       const ch = {};
       if (!r.Leido_At) ch.Leido_At = at;
       if (resp) { ch.Respuesta = resp; ch.Respuesta_At = at; }
-      if (Object.keys(ch).length) { updateObj(SH_AVISOS, r._r, ch); n++; if (resp) evento('aviso_respuesta', 'aviso', r.Id, actorDe(a), resp + ' · a: ' + cleanTxt(r.Texto, 80)); }
+      if (Object.keys(ch).length) { updateObj(SH_AVISOS, r._r, ch); n++; if (resp) { evento('aviso_respuesta', 'aviso', r.Id, actorDe(a), resp + ' · a: ' + cleanTxt(r.Texto, 80)); notificar({ perfiles: ['Supervisora', 'Administración'] }, '💬 ' + a.nombre + ' respondió', '“' + resp + '” · a: ' + cleanTxt(r.Texto, 80), 'resp-' + r.Id); } }
     });
     return { success: true, n: n };
   });
@@ -1747,6 +1759,7 @@ function aseoAyuda(body) {
     appendObj(SH_AYUDA, { Id: id, At: isoNow(), Fecha: hoyStr(), Codigo: a.codigo, Nombre: a.nombre, Tipo: tipo, Detalle: cleanTxt(body.detalle, 300),
       Torre: torre === 'Z' ? 'Áreas comunes' : torre ? 'Torre ' + torre : '', Estado: 'Nueva', Atendida_At: '', Atendida_Por: '', Cerrada_At: '' });
     evento('ayuda', 'ayuda', id, actorDe(a), tipo + (body.detalle ? ' · ' + cleanTxt(body.detalle, 100) : ''));
+    notificar({ perfiles: ['Supervisora', 'Administración'] }, '🆘 ' + a.nombre + ' pide ayuda', tipo + (torre ? ' · ' + (torre === 'Z' ? 'Áreas comunes' : 'Torre ' + torre) : '') + (body.detalle ? ' · ' + cleanTxt(body.detalle, 100) : ''), 'ayuda-' + id);
     return { success: true, id: id };
   });
 }
@@ -1763,6 +1776,7 @@ function ayudaAtender(body) {
     if (estado === 'Cerrada') ch.Cerrada_At = isoNow();
     updateObj(SH_AYUDA, r._r, ch);
     evento('ayuda_' + (estado === 'Cerrada' ? 'cerrada' : 'atendida'), 'ayuda', r.Id, actorDe(GA), r.Nombre + ' · ' + r.Tipo);
+    if (estado === 'En camino') notificar({ codigos: [r.Codigo] }, '🏃 ' + GA.nombre + ' va en camino', 'Tu pedido de ayuda: ' + r.Tipo, 'ayuda-' + r.Id);
     return { success: true };
   });
 }
@@ -1838,6 +1852,7 @@ function estrellaDar(body) {
     const id = nuevoId('S');
     appendObj(SH_ESTRELLAS, { Id: id, At: isoNow(), Fecha: hoyStr(), Codigo: c, Nombre: pers[c].nombre, Motivo: motivo, Por: GA.nombre, Visto_At: '' });
     evento('estrella', 'persona', c, actorDe(GA), pers[c].nombre + ' · ' + motivo);
+    notificar({ codigos: [c] }, '⭐ ¡Ganaste una estrella!', motivo, 'estrella-' + id);
     return { success: true, id: id };
   });
 }
@@ -1888,6 +1903,25 @@ function personalTelefonos(body) {
     auditoria(GA.nombre, GA.perfil, 'Personal', 'Actualizó teléfonos para WhatsApp', body.userAgent);
     return { success: true };
   });
+}
+
+/* ===================== NOTIFICACIONES PUSH ===================== */
+function pushSuscribir(body) {
+  let codigo, perfil;
+  if (body.admin_codigo) { const GA = gestion(body); if (!GA) return sinPermiso(); codigo = GA.perfil === 'Supervisora' ? GA.codigo : 'ADMIN'; perfil = GA.perfil === 'Supervisora' ? 'Supervisora' : 'Administración'; }
+  else { const a = auth(body, null); if (!a.ok) return { success: false, error: a.error, tipo: a.tipo }; codigo = a.codigo; perfil = a.perfil; }
+  const sub = body.suscripcion || {}, ep = String(sub.endpoint || '');
+  if (!/^https:\/\//.test(ep) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return { success: false, error: 'Suscripción no válida' };
+  return withLock(() => {
+    deleteRowsWhere(SH_SUSCRIPCIONES, r => cs(r[2]) === ep);
+    appendObj(SH_SUSCRIPCIONES, { Codigo: codigo, Perfil: perfil, Endpoint: ep, Datos: JSON.stringify({ endpoint: ep, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } }), At: isoNow(), Dispositivo: String(body.device || '').slice(0, 60) });
+    return { success: true };
+  });
+}
+function pushQuitar(body) {
+  const ep = String((body.suscripcion && body.suscripcion.endpoint) || body.endpoint || '');
+  if (!ep) return { success: false, error: 'Falta la suscripción' };
+  return withLock(() => { deleteRowsWhere(SH_SUSCRIPCIONES, r => cs(r[2]) === ep); return { success: true }; });
 }
 
 /* ===================== TRASPASO A SUPABASE ===================== */
