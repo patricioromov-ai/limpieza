@@ -35,7 +35,7 @@
    Pega aquí la URL de la implementación de Apps Script (termina en /exec).
    Es la misma para todos: personal, Supervisora y Administración. */
 window.API_URL = 'https://vcjztbfmheypqxibcees.supabase.co/functions/v1/limpieza-api';
-window.APP_VERSION = '20261206-224427';
+window.APP_VERSION = '20261207-085817';
 /* Opcional: dirección pública de esta página, para los QR (déjalo vacío para usar la dirección actual). */
 window.APP_URL = '';
 </script>
@@ -1531,9 +1531,44 @@ small{font-size:.9em}
 #aseoRoot .push-ok{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0; padding:8px 14px; border-radius:12px; background:rgba(31,200,227,.08); border:1px solid rgba(31,200,227,.3); font-size:.9rem}
 #aseoRoot .push-ok .linkbtn{padding:4px 0; font-weight:700}
 
+/* v2.8 · pantalla de bienvenida */
+#splash{display:none}
+#splash.on{display:flex; position:fixed; inset:0; z-index:10050; align-items:center; justify-content:center; cursor:pointer; overflow:hidden;
+  background:radial-gradient(60% 42% at 18% 12%,rgba(31,200,227,.38),transparent 70%),radial-gradient(55% 40% at 92% 32%,rgba(122,92,255,.30),transparent 70%),radial-gradient(70% 50% at 50% 110%,rgba(31,200,227,.18),transparent 70%),linear-gradient(180deg,#13223A,#070F1C);
+  transition:opacity .55s ease, transform .55s ease}
+#splash.out{opacity:0; transform:scale(1.04); pointer-events:none}
+#splash canvas{position:absolute; inset:0}
+#splash .sp-c{position:relative; text-align:center; color:#E6EDF7; padding:0 28px}
+#splash .sp-logo{position:relative; width:112px; height:112px; margin:0 auto 26px; border-radius:30px; overflow:hidden; display:grid; place-items:center;
+  background:linear-gradient(145deg,#1B4F66,#0E3346); box-shadow:0 18px 50px rgba(31,200,227,.28), inset 0 1px 0 rgba(255,255,255,.12); animation:spPop .7s cubic-bezier(.2,1.4,.4,1) both}
+#splash .sp-logo svg{width:64px; height:64px; fill:none; stroke:#7FF0FF; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 6px rgba(31,200,227,.7))}
+#splash .sp-logo path{stroke-dasharray:1; stroke-dashoffset:1; animation:spDraw .9s ease-out forwards}
+#splash .sp-logo path:nth-child(1){animation-delay:.35s} #splash .sp-logo path:nth-child(2){animation-delay:.55s} #splash .sp-logo path:nth-child(3){animation-delay:.85s}
+#splash .sp-shine{position:absolute; inset:-40% auto -40% -60%; width:40%; transform:rotate(20deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent); animation:spShine 1s ease-in-out 1.25s both}
+#splash .sp-t{font-size:44px; font-weight:800; letter-spacing:-.03em; animation:spUp .6s ease-out .8s both}
+#splash .sp-s{font-size:17px; font-weight:600; color:#7FF0FF; margin-top:6px; animation:spUp .6s ease-out .95s both}
+#splash .sp-lema{font-size:15px; color:#98A8C2; margin-top:22px; animation:spUp .6s ease-out 1.2s both}
+#splash .sp-skip{position:absolute; bottom:calc(26px + env(safe-area-inset-bottom)); left:0; right:0; text-align:center; font-size:13px; color:#5E7385; animation:spUp .5s ease-out 1.6s both}
+@keyframes spPop{from{opacity:0; transform:scale(.6) rotate(-8deg)}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spShine{from{left:-60%} to{left:130%}}
+@keyframes spUp{from{opacity:0; transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){ #splash *{animation:none!important} #splash .sp-logo path{stroke-dashoffset:0} }
+
 </style>
 </head>
 <body>
+<!-- Pantalla de bienvenida: burbujas en un canvas, el ícono se dibuja y aparece el nombre. Se salta con un toque. -->
+<div id="splash" role="img" aria-label="Limpieza · Jardines de Vicuña Mackenna">
+  <canvas id="splashCv" aria-hidden="true"></canvas>
+  <div class="sp-c">
+    <div class="sp-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M15.5 3.5 11 11"/><path pathLength="1" d="M7.2 11h8.3l2 9.5H5.2z"/><path pathLength="1" d="M9.5 15v5.5M13.5 15v5.5"/></svg><i class="sp-shine"></i></div>
+    <div class="sp-t">Limpieza</div>
+    <div class="sp-s">Jardines de Vicuña Mackenna</div>
+    <div class="sp-lema">Cuidamos nuestra comunidad, piso a piso</div>
+  </div>
+  <div class="sp-skip">Toca para entrar</div>
+</div>
 
 <!-- Conexión (solo aparece si falta API_URL) -->
 <div id="setupScreen" class="fullscreen hidden" role="main">
@@ -1765,6 +1800,44 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function stop(k){ delete keys[k]; if(!active() && timer){ clearInterval(timer); timer=null; } }
   ['pointerdown','keydown','touchstart'].forEach(function(ev){ document.addEventListener(ev, unlock, {capture:true, passive:true}); });
   window.Alarma = { unlock:unlock, ready:ready, beep:beep, start:start, stop:stop, active:active };
+
+  /* ---------- pantalla de bienvenida ----------
+     Al abrir la app (una vez por sesión del navegador): burbujas de jabón y destellos en un <canvas>,
+     el ícono se dibuja y aparece el nombre. Dura ~2,4 s; un toque la salta. Con "reducir movimiento" es casi inmediata. */
+  window.Splash = { run:function(siguiente){
+    var el=document.getElementById('splash'), listo=false;
+    function fin(){ if(listo) return; listo=true; try{ siguiente(); }catch(e){ console.error(e); } if(!el) return; el.classList.add('out'); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); parar=true; }, 600); }
+    var visto=false; try{ visto=sessionStorage.getItem('limp_splash')==='1'; sessionStorage.setItem('limp_splash','1'); }catch(e){}
+    var quieto=false; try{ quieto=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    if(!el || visto || /[?&]nosplash/.test(location.search)){ if(el) el.parentNode.removeChild(el); siguiente(); return; }
+    el.classList.add('on'); el.addEventListener('click', fin);
+    var parar=false, cv=document.getElementById('splashCv'), cx=cv && cv.getContext && cv.getContext('2d');
+    if(cx && !quieto){
+      var dpr=Math.min(window.devicePixelRatio||1, 2), W=0, H=0, B=[], P=[], t0=performance.now();
+      function tam(){ W=window.innerWidth; H=window.innerHeight; cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px'; cx.setTransform(dpr,0,0,dpr,0,0); }
+      tam(); window.addEventListener('resize', tam);
+      var n=Math.round(Math.min(34, W*H/14000));
+      for(var i=0;i<n;i++) B.push({ x:Math.random()*W, y:H*.25+Math.random()*H*1.1, r:6+Math.random()*26, v:.5+Math.random()*1.4, f:Math.random()*6.3, a:.25+Math.random()*.5 });
+      for(var j=0;j<26;j++) P.push({ x:Math.random()*W, y:Math.random()*H, f:Math.random()*6.3, s:1+Math.random()*2.2 });
+      (function cuadro(ahora){
+        if(parar) return;
+        var t=(ahora-t0)/1000; cx.clearRect(0,0,W,H);
+        B.forEach(function(b){
+          b.y-=b.v*(1+t*.25); b.x+=Math.sin(t*1.3+b.f)*.45; if(b.y<-b.r*2){ b.y=H+b.r*2; b.x=Math.random()*W; }
+          var g=cx.createRadialGradient(b.x-b.r*.35,b.y-b.r*.4,b.r*.1,b.x,b.y,b.r);
+          g.addColorStop(0,'rgba(255,255,255,'+(b.a*.55)+')'); g.addColorStop(.55,'rgba(127,240,255,'+(b.a*.14)+')'); g.addColorStop(.9,'rgba(31,200,227,'+(b.a*.35)+')'); g.addColorStop(1,'rgba(122,92,255,'+(b.a*.25)+')');
+          cx.beginPath(); cx.arc(b.x,b.y,b.r,0,6.2832); cx.fillStyle=g; cx.fill();
+          cx.lineWidth=1; cx.strokeStyle='rgba(190,245,255,'+(b.a*.45)+')'; cx.stroke();
+        });
+        P.forEach(function(p){
+          var k=Math.max(0, Math.sin(t*2.2+p.f)); if(k<.15) return; var s=p.s*k*3;
+          cx.strokeStyle='rgba(247,231,170,'+(k*.8)+')'; cx.lineWidth=1.2; cx.beginPath(); cx.moveTo(p.x-s,p.y); cx.lineTo(p.x+s,p.y); cx.moveTo(p.x,p.y-s); cx.lineTo(p.x,p.y+s); cx.stroke();
+        });
+        requestAnimationFrame(cuadro);
+      })(t0);
+    }
+    setTimeout(fin, quieto ? 700 : 2600);
+  } };
 
   /* ---------- pantallas ---------- */
   var IDS = ['roleScreen','adminLogin','adminApp','setupScreen'];
@@ -4822,7 +4895,7 @@ var Boot = {
     Shell.showRoles();
   }
 };
-Boot.start();
+Splash.run(Boot.start);
 </script>
 <div id="pwaBar" class="pwa-bar hidden" role="region" aria-label="Instalar la app"></div>
 <div id="pwaUpd" class="pwa-upd hidden" role="status"><span>Hay una versión nueva de la app.</span><button type="button" id="pwaUpdBtn">Actualizar</button></div>
