@@ -3,9 +3,9 @@
      Si no hay señal, se abre la última versión guardada.
    - Íconos y fuentes se guardan en el celular para abrir rápido.
    - Las llamadas a Apps Script y las fotos de Drive NO pasan por aquí (van directo). */
-const VERSION = '20261206-215007';
+const VERSION = '20261206-221850';
 const CACHE = 'limpieza-' + VERSION;
-const CORE = ['./', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CORE = ['./', './manifest.json', './icon-192.png', './badge-96.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -44,7 +44,7 @@ self.addEventListener('push', e => {
   const titulo = d.titulo || 'Limpieza · Jardines de Vicuña Mackenna';
   e.waitUntil(self.registration.showNotification(titulo, {
     body: d.cuerpo || '', tag: d.etiqueta || undefined, renotify: !!d.etiqueta,
-    icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200], data: { url: './' }
+    icon: 'icon-192.png', badge: 'badge-96.png', vibrate: [200, 100, 200], requireInteraction: true, timestamp: Date.now(), data: { url: './' }
   }));
 });
 self.addEventListener('notificationclick', e => {
