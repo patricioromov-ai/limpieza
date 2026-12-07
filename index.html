@@ -35,7 +35,7 @@
    Pega aquí la URL de la implementación de Apps Script (termina en /exec).
    Es la misma para todos: personal, Supervisora y Administración. */
 window.API_URL = 'https://vcjztbfmheypqxibcees.supabase.co/functions/v1/limpieza-api';
-window.APP_VERSION = '20261206-221850';
+window.APP_VERSION = '20261206-222624';
 /* Opcional: dirección pública de esta página, para los QR (déjalo vacío para usar la dirección actual). */
 window.APP_URL = '';
 </script>
@@ -1527,6 +1527,10 @@ small{font-size:.9em}
 .eqc-push>div{flex:1; min-width:220px}
 .eqc-push .as-m{display:block; margin-top:2px}
 
+/* v2.7 · línea de notificaciones activas con botón Probar */
+#aseoRoot .push-ok{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0; padding:8px 14px; border-radius:12px; background:rgba(31,200,227,.08); border:1px solid rgba(31,200,227,.3); font-size:.9rem}
+#aseoRoot .push-ok .linkbtn{padding:4px 0; font-weight:700}
+
 </style>
 </head>
 <body>
@@ -1709,7 +1713,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       });
     }).catch(function(){ return 'no'; });
   }
-  window.LimpPush = { estado:pushEstado, activar:pushActivar, ios:esIOS, instalada:instalada };
+  // Prueba en dos partes: 1) el celular muestra una notificación al tiro (prueba la pantalla); 2) el servidor manda otra en 15 s (prueba la entrega).
+  function pushProbar(cuerpo){
+    if(pushEstado()!=='activo') return Promise.resolve({ok:false, error:'Primero activa las notificaciones.'});
+    var local = navigator.serviceWorker.ready.then(function(reg){
+      return reg.showNotification('✅ Prueba en este celular', { body:'Si ves esto arriba en la barra, el celular sí muestra las notificaciones de la app.', icon:'icon-192.png', badge:'badge-96.png', tag:'prueba-local', vibrate:[200,100,200] }).then(function(){ return true; });
+    }).catch(function(e){ return String(e && e.message || e); });
+    return local.then(function(l){
+      return pushActivar(cuerpo, false).then(function(){ return post(Object.assign({action:'pushPrueba'}, cuerpo)); }).then(function(r){
+        return { ok: l===true && r && r.success, local: l, servidor: r && r.success ? true : (r && r.error || 'sin respuesta') };
+      });
+    });
+  }
+  window.LimpPush = { estado:pushEstado, activar:pushActivar, probar:pushProbar, ios:esIOS, instalada:instalada };
 
   window.LimpApi = { url:url, post:post, device:function(){ return dev; }, setUrl:function(v){ if(v) lsSet('limp_api', v); else { try{ localStorage.removeItem('limp_api'); }catch(e){} } } };
 
@@ -2993,7 +3009,7 @@ function renderAvisos(){
   var L=eqcLimpieza();
   // 0) notificaciones en este equipo
   var pe = window.LimpPush ? LimpPush.estado() : 'no';
-  h+='<div class="as-card eqc-push"><div><b>🔔 Notificaciones en este equipo</b><span class="as-m">'+(pe==='activo'?'Activas: te llegan pedidos de ayuda, respuestas y urgentes aunque la app esté cerrada.':pe==='bloqueado'?'Bloqueadas en este navegador. Actívalas en la configuración del sitio.':pe==='instalar'?'En iPhone, instala la app (Compartir → Agregar a inicio) para recibirlas.':pe==='no'?'Este navegador no permite notificaciones.':'Recibe pedidos de ayuda, respuestas y urgentes aunque la app esté cerrada.')+'</span></div>'+(pe==='pendiente'?'<button class="btn btn-primary btn-sm" onclick="eqcPush()">Activar</button>':'')+'<span class="pill '+(window.LimpRT&&LimpRT.ok()?'ok':'')+'" title="Conexión en tiempo real">'+(window.LimpRT&&LimpRT.ok()?'● En vivo':'○ Sin conexión en vivo')+'</span></div>';
+  h+='<div class="as-card eqc-push"><div><b>🔔 Notificaciones en este equipo</b><span class="as-m">'+(pe==='activo'?'Activas: te llegan pedidos de ayuda, respuestas y urgentes aunque la app esté cerrada.':pe==='bloqueado'?'Bloqueadas en este navegador. Actívalas en la configuración del sitio.':pe==='instalar'?'En iPhone, instala la app (Compartir → Agregar a inicio) para recibirlas.':pe==='no'?'Este navegador no permite notificaciones.':'Recibe pedidos de ayuda, respuestas y urgentes aunque la app esté cerrada.')+'</span></div>'+(pe==='pendiente'?'<button class="btn btn-primary btn-sm" onclick="eqcPush()">Activar</button>':pe==='activo'?'<button class="btn btn-ghost btn-sm" onclick="eqcPushProbar()">Probar</button>':'')+'<span class="pill '+(window.LimpRT&&LimpRT.ok()?'ok':'')+'" title="Conexión en tiempo real">'+(window.LimpRT&&LimpRT.ok()?'● En vivo':'○ Sin conexión en vivo')+'</span></div>';
   // 1) nuevo aviso
   h+='<div class="as-card"><h3 style="margin:0 0 10px">Enviar un aviso</h3>';
   h+='<div class="chip-row">'+[['personas','A una o varias personas'],['torre','A una torre'],['todos','A todo el equipo ('+L.length+')']].map(function(x){ return '<span class="chip '+(EQC.para===x[0]?'selected':'')+'" onclick="EQC.para=\''+x[0]+'\';renderAvisos()">'+x[1]+'</span>'; }).join('')+'</div>';
@@ -3110,6 +3126,11 @@ function eqcPush(){
   LimpPush.activar(base, true).then(function(r){ showToast(r==='activo'?'🔔 Notificaciones activas en este equipo':r==='bloqueado'?'El navegador bloqueó las notificaciones':'No se pudieron activar'); renderAvisos(); });
 }
 // Al entrar, si este equipo ya dio permiso, se vuelve a registrar (por si cambió la suscripción).
+function eqcPushProbar(){
+  var u=CURRENT_USER||{}, base = u.rol==='sup' ? {codigo:u.codigo, usuario:u.nombre} : {admin_codigo:u.codigo||'', usuario:u.nombre||''};
+  showToast('Enviando prueba…');
+  LimpPush.probar(base).then(function(r){ showToast(r.local!==true ? 'El equipo no dejó mostrar la notificación: '+r.local : r.servidor!==true ? 'El servidor no pudo enviarla: '+r.servidor : 'Mira si apareció la primera. Bloquea el celular: en 15 segundos llega otra desde el servidor.'); });
+}
 function eqcPushSync(){ try{ if(window.LimpPush && LimpPush.estado()==='activo' && CURRENT_USER){ var u=CURRENT_USER; LimpPush.activar(u.rol==='sup'?{codigo:u.codigo, usuario:u.nombre}:{admin_codigo:u.codigo||'', usuario:u.nombre||''}, false); } }catch(e){} }
 
 </script>
@@ -3572,6 +3593,7 @@ function eqcPushSync(){ try{ if(window.LimpPush && LimpPush.estado()==='activo' 
     h += '<button class="abtn primary big" data-a="new">＋ Reportar una falla</button>';
     var pe = window.LimpPush ? LimpPush.estado() : 'no';
     if((pe==='pendiente' || pe==='instalar') && !lsGet('aseo_push_no', false)) h += '<div class="push-card"><span class="qi">🔔</span><div><b>Recibe los avisos aunque el celular esté bloqueado</b><span>'+(pe==='instalar' ? 'Primero instala la app: en Safari toca Compartir → “Agregar a inicio”, y ábrela desde ese ícono.' : 'Mensajes, tareas urgentes y estrellas te llegan como notificación.')+'</span>'+(pe==='pendiente'?'<div class="push-b"><button class="abtn primary" data-a="pushon">Activar</button><button class="linkbtn" data-a="pushno">Ahora no</button></div>':'<div class="push-b"><button class="linkbtn" data-a="pushno">Entendido</button></div>')+'</div></div>';
+    if(pe==='activo') h += '<div class="push-ok">🔔 Notificaciones activas <button class="linkbtn" data-a="pushtest">Probar</button></div>';
     if(pe==='bloqueado' && !lsGet('aseo_push_no', false)) h += '<div class="push-card off"><span class="qi">🔕</span><div><b>Los avisos están bloqueados</b><span>Actívalos en los ajustes del celular: Notificaciones → Limpieza.</span><div class="push-b"><button class="linkbtn" data-a="pushno">Entendido</button></div></div></div>';
     h += '<button class="quick sos-q" data-a="ayuda"><span class="qi">🆘</span><div><b>Necesito ayuda</b><span>Accidente, riesgo o apoyo urgente</span></div><span class="go">›</span></button>';
     h += '<button class="quick ins-q" data-a="insumos"><span class="qi">'+Icon('layers')+'</span><div><b>Pedir insumos</b><span>Cloro, bolsas, guantes, papel…</span></div><span class="go">›</span></button>';
@@ -3819,6 +3841,7 @@ function eqcPushSync(){ try{ if(window.LimpPush && LimpPush.estado()==='activo' 
     var nb = $('aseoBody'); if(nb) nb.scrollTop = (S.keep ? keepScroll : 0); S.keep=false;
     var gc=$('gCode'); if(gc && S.screen==='gate' && !S.err) { try{ gc.focus(); }catch(e){} }
   }
+  function sayLargo(t){ S.toast=t; clearTimeout(toastT); toastT=setTimeout(function(){ S.toast=''; S.keep=true; render(); }, 12000); S.keep=true; render(); }
   function say(t){ S.toast=t; clearTimeout(toastT); toastT=setTimeout(function(){ S.toast=''; S.keep=true; render(); }, 2600); S.keep=true; render(); }
   function saveNota(){ var n=$('nota'); if(n) S.nota=n.value; }
 
@@ -4113,6 +4136,7 @@ function eqcPushSync(){ try{ if(window.LimpPush && LimpPush.estado()==='activo' 
     else if(a==='home'){ S.screen='home'; }
     else if(a==='insumos'){ S.screen='insumos'; insCargar(); }
     else if(a==='pushon'){ if(window.LimpPush) LimpPush.activar({codigo:S.code}, true).then(function(r){ say(r==='activo' ? '🔔 Listo: los avisos te llegarán aunque el celular esté bloqueado' : r==='bloqueado' ? 'El celular bloqueó los avisos. Actívalos en Ajustes.' : 'No se pudieron activar los avisos en este celular'); S.keep=true; render(); }); return; }
+    else if(a==='pushtest'){ if(window.LimpPush){ say('Enviando prueba…'); LimpPush.probar({codigo:S.code}).then(function(r){ sayLargo(r.local!==true ? 'El celular no dejó mostrar la notificación: '+r.local : r.servidor!==true ? 'El servidor no pudo enviarla: '+r.servidor : '1) Revisa si ves la primera notificación arriba. 2) Bloquea el celular YA: en 15 segundos llega otra.'); }); } return; }
     else if(a==='pushno'){ lsSet('aseo_push_no', true); S.keep=true; }
     else if(a==='ayuda'){ S.sos={tipo:'', torre:(S.last&&S.last.torre)||'', det:''}; S.screen='ayuda'; }
     else if(a==='sost'){ var d1=$('sosDet'); if(d1) S.sos.det=d1.value; S.sos.tipo=v; S.keep=true; }

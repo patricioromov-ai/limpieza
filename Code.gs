@@ -23,7 +23,7 @@
 
 /* ===================== CONSTANTES ===================== */
 
-const APP = { nombre: 'limpieza', version: '2.5', comunidad: 'JDVM' };
+const APP = { nombre: 'limpieza', version: '2.6', comunidad: 'JDVM' };
 const SCHEMA_VERSION = '10';
 
 const SH_CONFIG = 'Config';
@@ -154,7 +154,7 @@ function json(obj) { return ContentService.createTextOutput(JSON.stringify(obj))
 
 const ROUTES = {
   // Personal de limpieza
-  aseoLogin: aseoLogin, aseoHome: aseoHome, aseoUbicacion: aseoUbicacion, ubicacionFijar: ubicacionFijar, aseoAvisoLeido: aseoAvisoLeido, aseoAyuda: aseoAyuda, pushSuscribir: pushSuscribir, pushQuitar: pushQuitar, aseoEstrellaVista: aseoEstrellaVista,
+  aseoLogin: aseoLogin, aseoHome: aseoHome, aseoUbicacion: aseoUbicacion, ubicacionFijar: ubicacionFijar, aseoAvisoLeido: aseoAvisoLeido, aseoAyuda: aseoAyuda, pushSuscribir: pushSuscribir, pushQuitar: pushQuitar, pushPrueba: pushPrueba, aseoEstrellaVista: aseoEstrellaVista,
   avisoEnviar: avisoEnviar, ayudaAtender: ayudaAtender, permisoGuardar: permisoGuardar, permisoQuitar: permisoQuitar, estrellaDar: estrellaDar, equipoComunicacion: equipoComunicacion, personalTelefonos: personalTelefonos, aseoReport: aseoReport, aseoSpace: aseoSpace, aseoCheck: aseoCheck, aseoVisto: aseoVisto, aseoRespaldo: aseoRespaldo,
   ausenciaPropuesta: ausenciaPropuesta, ausenciaGuardar: ausenciaGuardar, ausenciaQuitar: ausenciaQuitar,
   calidadSugeridos: calidadSugeridos, calidadGuardar: calidadGuardar,
@@ -239,9 +239,9 @@ function tz() { return Session.getScriptTimeZone(); }
 // Dirección pública de una foto. En Apps Script es Drive; en Supabase, el bucket de fotos (FOTO_URL_BASE lo define el servidor).
 // Notificaciones al celular (solo en Supabase: el servidor las envía después de guardar).
 // para: { codigos:[...] } y/o { perfiles:['Supervisora','Administración'] }
-function notificar(para, titulo, cuerpo, etiqueta) {
+function notificar(para, titulo, cuerpo, etiqueta, retraso) {
   if (typeof PUSH === 'undefined' || !PUSH) return;
-  PUSH.push({ codigos: (para.codigos || []).map(String), perfiles: para.perfiles || [], titulo: String(titulo).slice(0, 80), cuerpo: String(cuerpo || '').slice(0, 180), etiqueta: etiqueta || '' });
+  PUSH.push({ codigos: (para.codigos || []).map(String), perfiles: para.perfiles || [], titulo: String(titulo).slice(0, 80), cuerpo: String(cuerpo || '').slice(0, 180), etiqueta: etiqueta || '', retraso: Number(retraso) || 0 });
 }
 function enSupabase() { return typeof FOTO_URL_BASE !== 'undefined' && !!FOTO_URL_BASE; }
 function urlFoto(id) { return (typeof FOTO_URL_BASE !== 'undefined' && FOTO_URL_BASE) ? FOTO_URL_BASE + id : 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800'; }
@@ -1917,6 +1917,17 @@ function pushSuscribir(body) {
     appendObj(SH_SUSCRIPCIONES, { Codigo: codigo, Perfil: perfil, Endpoint: ep, Datos: JSON.stringify({ endpoint: ep, keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } }), At: isoNow(), Dispositivo: String(body.device || '').slice(0, 60) });
     return { success: true };
   });
+}
+// Prueba: manda una notificación a este mismo equipo 15 segundos después, para alcanzar a bloquear el celular.
+function pushPrueba(body) {
+  let codigo;
+  if (body.admin_codigo) { const GA = gestion(body); if (!GA) return sinPermiso(); codigo = GA.perfil === 'Supervisora' ? GA.codigo : 'ADMIN'; }
+  else { const a = auth(body, null); if (!a.ok) return { success: false, error: a.error, tipo: a.tipo }; codigo = a.codigo; }
+  if (!enSupabase()) return { success: false, error: 'Las notificaciones funcionan solo en el servidor nuevo.' };
+  const n = readObjs(SH_SUSCRIPCIONES).filter(r => cs(r.Codigo) === codigo).length;
+  if (!n) return { success: false, error: 'Este equipo no está registrado. Toca Activar de nuevo.' };
+  notificar({ codigos: [codigo] }, '✅ Prueba desde el servidor', 'Si ves esto con el celular bloqueado, las notificaciones funcionan.', 'prueba-srv', 15000);
+  return { success: true, equipos: n };
 }
 function pushQuitar(body) {
   const ep = String((body.suscripcion && body.suscripcion.endpoint) || body.endpoint || '');
