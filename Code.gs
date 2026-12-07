@@ -24,7 +24,7 @@
 /* ===================== CONSTANTES ===================== */
 
 const APP = { nombre: 'limpieza', version: '2.5', comunidad: 'JDVM' };
-const SCHEMA_VERSION = '8';
+const SCHEMA_VERSION = '9';
 
 const SH_CONFIG = 'Config';
 const SH_PERSONAL = 'Personal';
@@ -125,6 +125,7 @@ const CONFIG_DEFAULT = [
   ['Contador_Pedido', '0', 'Número del último pedido de insumos (PED-0001…). No lo edites.'],
   ['Ubicacion_Lat', '', 'Latitud de la comunidad (se fija desde Equipo → “Fijar ubicación de la comunidad”).'],
   ['Ubicacion_Lng', '', 'Longitud de la comunidad.'],
+  ['Servidor_Activo', 'google', 'Dónde funciona la app: google o supabase. Al pasar a Supabase se pone “supabase” y este Apps Script deja de aceptar cambios (evita datos repartidos).'],
   ['Telefono_Ayuda', '', 'Teléfono que aparece en el botón “Necesito ayuda” del personal para llamar a Administración (ej: +56 2 2345 6789).'],
   ['Ubicacion_Radio_m', '300', 'Metros alrededor de la comunidad que cuentan como “En la comunidad” al registrar el ingreso.']
 ];
@@ -140,6 +141,8 @@ function doPost(e) {
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json({ success: false, error: 'JSON inválido recibido' }); }
   try {
     ensureSchema();
+    if (!enSupabase() && getConfig('Servidor_Activo') === 'supabase')
+      return json({ success: false, tipo: 'movido', error: 'La app se cambió a un servidor nuevo. Ciérrala y vuelve a abrirla para seguir.' });
     return json(route(String(body.action || ''), body));
   } catch (err) {
     return json({ success: false, error: String(err && err.message ? err.message : err) });
@@ -233,6 +236,7 @@ function sh(name) {
 }
 function tz() { return Session.getScriptTimeZone(); }
 // Dirección pública de una foto. En Apps Script es Drive; en Supabase, el bucket de fotos (FOTO_URL_BASE lo define el servidor).
+function enSupabase() { return typeof FOTO_URL_BASE !== 'undefined' && !!FOTO_URL_BASE; }
 function urlFoto(id) { return (typeof FOTO_URL_BASE !== 'undefined' && FOTO_URL_BASE) ? FOTO_URL_BASE + id : 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800'; }
 function fmt(d, p) { return Utilities.formatDate(d, tz(), p); }
 // ISO 8601 con zona horaria, ej. 2026-12-05T09:12:00-03:00

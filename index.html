@@ -34,8 +34,8 @@
 /* ====== CONFIGURACIÓN ======
    Pega aquí la URL de la implementación de Apps Script (termina en /exec).
    Es la misma para todos: personal, Supervisora y Administración. */
-window.API_URL = 'https://script.google.com/macros/s/AKfycbxTJFS1rUXHTtmjzwVp5o5XznCtrHcgkysqUtaGtCW56fa1ciab1KJNUXMho75c7yqzfA/exec';
-window.APP_VERSION = '20261206-211147';
+window.API_URL = 'https://vcjztbfmheypqxibcees.supabase.co/functions/v1/limpieza-api';
+window.APP_VERSION = '20261206-212951';
 /* Opcional: dirección pública de esta página, para los QR (déjalo vacío para usar la dirección actual). */
 window.APP_URL = '';
 </script>
@@ -1614,6 +1614,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var body = Object.assign({device: dev}, payload);
     return fetch(u, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body), signal: ctrl?ctrl.signal:undefined})
       .then(function(r){ if(t) clearTimeout(t); return r.json(); })
+      .then(function(j){
+        // El servidor antiguo avisa que la app se mudó: se olvida la dirección guardada y se recarga la versión nueva.
+        if(j && j.tipo==='movido'){ try{ localStorage.removeItem('limp_api'); if(!sessionStorage.getItem('movido')){ sessionStorage.setItem('movido','1'); setTimeout(function(){ location.reload(); }, 1500); } }catch(e){} }
+        return j;
+      })
       .catch(function(e){ if(t) clearTimeout(t); throw e; });
   }
   window.LimpApi = { url:url, post:post, device:function(){ return dev; }, setUrl:function(v){ if(v) lsSet('limp_api', v); else { try{ localStorage.removeItem('limp_api'); }catch(e){} } } };
