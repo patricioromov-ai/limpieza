@@ -35,7 +35,7 @@
    Pega aquí la URL de la implementación de Apps Script (termina en /exec).
    Es la misma para todos: personal, Supervisora y Administración. */
 window.API_URL = 'https://script.google.com/macros/s/AKfycbxTJFS1rUXHTtmjzwVp5o5XznCtrHcgkysqUtaGtCW56fa1ciab1KJNUXMho75c7yqzfA/exec';
-window.APP_VERSION = '20261206-195748';
+window.APP_VERSION = '20261206-211147';
 /* Opcional: dirección pública de esta página, para los QR (déjalo vacío para usar la dirección actual). */
 window.APP_URL = '';
 </script>
@@ -1514,6 +1514,7 @@ small{font-size:.9em}
 .eqc-avp span.rsp{background:rgba(31,200,227,.16); color:#7FE6F5; opacity:1}
 .eqc-avp span small{opacity:.7}
 #aseoRoot .av-otra{flex-direction:column} #aseoRoot .av-otra .abtn{min-height:52px}
+.srv-prueba{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(74px + env(safe-area-inset-bottom,0px)); z-index:9000; padding:4px 12px; border-radius:99px; background:#3ECF8E; color:#062016; font:700 12px/1.4 system-ui,sans-serif; pointer-events:none; opacity:.92}
 
 </style>
 </head>
@@ -1597,7 +1598,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   // Identificador propio de este celular o computador: permite bloquear solo al equipo que se equivoca muchas veces.
   var dev = lsGet('limp_dev');
   if(!dev){ dev = 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); lsSet('limp_dev', dev); }
+  // Prueba en paralelo con Supabase: abrir la app con ?servidor=supabase (y ?servidor=google para volver).
+  var SUPABASE_API = 'https://vcjztbfmheypqxibcees.supabase.co/functions/v1/limpieza-api';
+  try{
+    var qs = (location.search||'').match(/[?&]servidor=(supabase|google)/);
+    if(qs){ if(qs[1]==='supabase') lsSet('limp_api', SUPABASE_API); else { try{ localStorage.removeItem('limp_api'); }catch(e){} } history.replaceState(null,'',location.pathname+location.hash); }
+  }catch(e){}
   function url(){ return lsGet('limp_api') || window.API_URL || ''; }
+  try{ if(/supabase\.co/.test(url()) && url()!==window.API_URL) document.addEventListener('DOMContentLoaded', function(){ var b=document.createElement('div'); b.className='srv-prueba'; b.textContent='Servidor de prueba: Supabase'; document.body.appendChild(b); }); }catch(e){}
   function post(payload, ms){
     var u = url();
     if(!u) return Promise.reject(new Error('sin_api'));
@@ -4218,6 +4226,7 @@ var AdminApp = (function(){
     if((u.length||AD.porAsignar.length) && !Alarma.ready()) h+='<button class="ad-sound" onclick="AdminApp.sound()">'+Icon('bell')+' <b>Activa el sonido</b> para escuchar las alertas urgentes</button>';
     if(isSup() && AD.porAsignar.length){ var n2=AD.porAsignar.length; h+='<button class="ad-urgent" onclick="AdminApp.go(\'tareas\')"><span class="ico"></span><span><b>'+n2+' tarea'+(n2===1?'':'s')+' urgente'+(n2===1?'':'s')+' por asignar</b> · la más antigua espera hace '+durTxt(Math.max.apply(null,AD.porAsignar.map(function(x){return minEntre(x.at)||0;})))+'</span><span class="go">Asignar</span></button>'; }
     if((isSup()&&AD.porAsignar.length) && !Alarma.ready() && !u.length) h+='<button class="ad-sound" onclick="AdminApp.sound()">'+Icon('bell')+' <b>Activa el sonido</b> para escuchar las tareas urgentes</button>';
+    if(AD.backendViejo) h+='<div class="ad-warn"><b>Falta actualizar el Code.gs publicado.</b> La página es nueva pero Apps Script sigue con una versión anterior: por eso no llegan las respuestas a los avisos. En Apps Script: Implementar → Administrar implementaciones → lápiz → Versión: <b>Nueva versión</b> → Implementar.</div>';
     if(AD.alarma) h+='<div class="ad-warn">Muchos intentos fallidos de código en los últimos minutos. Por seguridad, solo pueden entrar celulares que ya entraron antes.</div>';
     $id('adAlert').innerHTML=h;
     var n=u.length+(isSup()?AD.porAsignar.length:0)+((AD.ayuda||[]).filter(function(a){return a.estado==='Nueva';}).length); document.title=(n?'('+n+') 🚨 ':'')+BASE_TITLE;
@@ -4256,6 +4265,7 @@ var AdminApp = (function(){
       AD.nuevos=res.nuevos||[]; AD.porAsignar=res.porAsignar||[]; AD.porExportar=res.porExportar||0; AD.alarma=!!res.alarma; var insAntes=AD.insPend; AD.insPend=res.insumosPend||0; if(insAntes!==undefined && AD.insPend!==insAntes && STATE.view==='insumos' && typeof insLoad==='function') insLoad(true);
       if(AD.nuevos.some(function(x){return x.urgente;})) Alarma.start('adm'); else Alarma.stop('adm');
       if(isSup() && AD.porAsignar.length) Alarma.start('sup'); else Alarma.stop('sup');
+      AD.backendViejo = (res.version||'0') < '2.5';
       var rsp=res.respuestas||[], vistas=AD.rspVistas;
       if(vistas){ var nuevas=rsp.filter(function(r){ return vistas.indexOf(r.id+r.at)===-1; }); if(nuevas.length){ var u1=nuevas[nuevas.length-1]; showToast('💬 '+u1.nombre+' respondió: “'+u1.respuesta+'”'+(nuevas.length>1?' (y '+(nuevas.length-1)+' más)':'')); try{ Alarma.beep(1); }catch(e){} if(STATE.view==='avisos' && window.eqcLoad) eqcLoad(true); } }
       AD.rspVistas=rsp.map(function(r){ return r.id+r.at; });
